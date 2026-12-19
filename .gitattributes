@@ -1,0 +1,4 @@
+# Translations are embedded in the DLL, so line endings must not depend on git settings.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
