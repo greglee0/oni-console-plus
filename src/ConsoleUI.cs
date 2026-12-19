@@ -1,0 +1,117 @@
+using System;
+using UnityEngine;
+
+// The console's one long-lived component. This part follows the game: which colony is
+// loaded, whether the mod is enabled, and when the console may open.
+public sealed partial class ConsoleUI : MonoBehaviour
+{
+    internal static ConsoleUI Active { get; private set; }
+
+    private Game colony;
+    private bool running = true;
+    private bool choosingHotkey;
+
+    internal static void CreateHost()
+    {
+        if (Active != null) return;
+        var host = new GameObject("ONI Console+");
+        DontDestroyOnLoad(host);
+        Active = host.AddComponent<ConsoleUI>();
+    }
+
+    internal static bool PointerOverWindow(Vector2 point) => OwnedWindow.Contains(point);
+
+    internal bool ChoosingHotkey => choosingHotkey;
+
+    private static RectTransform Overlay
+    {
+        get
+        {
+            var screens = GameScreenManager.Instance;
+            return screens != null && screens.ssOverlayCanvas != null ? screens.ssOverlayCanvas.transform as RectTransform : null;
+        }
+    }
+
+    private static bool FullscreenMenuOpen => ManagementMenu.Instance != null && ManagementMenu.Instance.IsFullscreenUIActive();
+
+    private bool InColony => running && colony != null && !colony.IsLoading() && Overlay != null;
+
+    internal bool CanToggle() => InColony && !choosingHotkey && !FullscreenMenuOpen && ModsScreenOptions.Window == null &&
+        !(PlayerController.Instance != null && PlayerController.Instance.ActiveTool is BuildTool) &&
+        !InputGate.AnyTextFieldFocused() && !ModifierHeld();
+
+    private static bool ModifierHeld()
+    {
+        for (var key = KeyCode.RightShift; key <= KeyCode.LeftAlt; key++)
+            if (Input.GetKey(key)) return true;
+        return false;
+    }
+
+    private void Update()
+    {
+        FollowModSwitch();
+        FollowColony();
+        if (InColony)
+        {
+            PlaceLauncher(Overlay);
+            if (choosingHotkey) ReadHotkeyChoice();
+            else if (Input.GetKeyDown(Hotkey.Key) && CanToggle()) ToggleConsole();
+        }
+        // The game's right click, or another tool from its menus, ends ours and returns to the map.
+        if (placementBar != null && PlayerController.Instance != null && !OwnToolActive) Close();
+        if (panel != null && canvasSize != Overlay?.rect.size) FitWindow();
+        UpdateSelection();
+        UpdateDuplicantValues();
+    }
+
+    private void FollowModSwitch()
+    {
+        var manifest = ConsoleMod.Manifest;
+        if (manifest == null || manifest.IsEnabledForActiveDlc() == running) return;
+        running = !running;
+        try
+        {
+            if (running) { FeaturePatches.Apply(); return; }
+            if (Game.Instance != null) FogPreview.Clear();
+            LeaveColony();
+            ColonyCheats.Reset();
+            FeaturePatches.RemoveAll();
+        }
+        catch (Exception error) { ErrorGuard.Log("switch mod " + (running ? "on" : "off"), error); }
+    }
+
+    private void FollowColony()
+    {
+        if (colony == Game.Instance) return;
+        LeaveColony();
+        colony = Game.Instance;
+        spawnCatalog = null;
+        spawnIcons.Clear();
+    }
+
+    private void LeaveColony()
+    {
+        Close();
+        DestroyLauncher();
+        ClearDuplicantOverrides();
+        mapUndo = null;
+    }
+
+    private void ToggleConsole()
+    {
+        if (placementBar != null) StopPlacement(true);
+        else if (panel != null) Close();
+        else Open();
+    }
+
+    private bool OwnToolActive => brushTool != null
+        ? PlayerController.Instance.ActiveTool == brushTool : PlayerController.Instance.IsUsingDefaultTool();
+
+    // Map tools read clicks themselves, so a game tool left active would act on the same cells.
+    private static void TakeDefaultTool()
+    {
+        if (PlayerController.Instance != null && !PlayerController.Instance.IsUsingDefaultTool()) SelectTool.Instance.Activate();
+    }
+
+    private static string Get(string key, params object[] args) => Texts.Get(key, args);
+}
