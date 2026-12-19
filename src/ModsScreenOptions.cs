@@ -99,95 +99,15 @@ internal static class ModsScreenOptions
         title.margin = margin;
     }
 
-    // The open options window, or null. Only one exists at a time.
-    internal static GameObject Window { get; private set; }
-
-    internal static void Open(Transform parent, bool defaults = false, bool fromConsole = false)
+    private static void Open(Transform parent)
     {
-        if (parent.Find("ConsolePreferences") != null)
-            return;
-        UiKit.UseCurrentLanguage();
-        var backdrop = UiKit.Node("ConsolePreferences", parent, typeof(Image), typeof(OwnedWindow));
-        Window = backdrop;
-        UiKit.Inset(backdrop, 0f, 0f, 0f, 0f);
-        backdrop.GetComponent<Image>().color = new Color(0f, 0f, 0f, .55f);
-        var window = UiKit.Node("Window", backdrop.transform, typeof(Image), typeof(HoverZone));
-        var rect = (RectTransform)window.transform;
-        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, .5f);
-        rect.sizeDelta = new Vector2(560f, defaults ? 556f : 300f);
-        UiKit.Paint(window, UiTheme.Surface, UiTheme.Box);
-        var rows = UiKit.Column(window.transform, "Preferences");
-        UiKit.Inset(rows, 14f, 14f, 14f, 14f);
-        void OpenOtherPage(bool showDefaults)
+        var dialog = Dialog.Open(parent, "ConsolePreferences", Texts.Get("prefs.settings"), new Vector2(1000f, 640f));
+        SettingsPages.Build(dialog.Body, false, dialog.Report, () =>
         {
-            UiKit.Discard(backdrop);
-            Open(parent, showDefaults);
-        }
-        string title = defaults ? Texts.Get("prefs.defaults") :
-            Texts.Get("terminal.title") + " · " + Texts.Get("prefs.language");
-        WindowDrag.AttachTitle(UiControls.Caption(rows.transform, title), rect);
-        if (defaults)
-        {
-            BuildDefaults(rows.transform);
-            // The console has its own language setting, so there is no other page to go back to.
-            if (fromConsole) UiKit.Button(rows.transform, Texts.Get("prefs.close"), () => UiKit.Discard(backdrop));
-            else UiKit.Button(rows.transform, Texts.Get("prefs.language"), () => OpenOtherPage(false));
-            return;
-        }
-        TMPro.TextMeshProUGUI status = null;
-        void Failed() => status.text = Texts.Get("prefs.failed");
-        BuildLanguageChoices(rows.transform, () => OpenOtherPage(false), Failed);
-        status = UiControls.Caption(rows.transform, "");
-        SwitchRow.Create(rows.transform, Texts.Get("prefs.fastBlueprintPrinting"), () => Preferences.Current.FastBlueprintPrinting, () =>
-        {
-            if (!Preferences.TryChange(() => Preferences.Current.FastBlueprintPrinting, value => Preferences.Current.FastBlueprintPrinting = value,
-                !Preferences.Current.FastBlueprintPrinting)) Failed();
-        }).name = "FastBlueprintPrinting";
-        UiKit.Button(rows.transform, Texts.Get("prefs.defaults"), () => OpenOtherPage(true));
-        UiKit.Button(rows.transform, Texts.Get("prefs.openFolder"), () => App.OpenWebURL(new Uri(ConsoleMod.Manifest.ContentPath).AbsoluteUri));
-        UiKit.Button(rows.transform, Texts.Get("prefs.close"), () => UiKit.Discard(backdrop));
-    }
-
-    internal static void BuildLanguageChoices(Transform parent, System.Action changed, System.Action failed)
-    {
-        var flow = UiControls.Flow(parent, "Languages");
-        string[] names = { Texts.Get("prefs.auto"), "简体中文", "繁體中文", "English", "Deutsch", "Русский", "한국어" };
-        for (int i = 0; i < names.Length; i++)
-        {
-            string code = Preferences.Languages[i];
-            var chip = UiControls.FlowChip(flow, names[i], () =>
-            {
-                if (code == Preferences.Current.Language) return;
-                if (Preferences.TryChange(() => Preferences.Current.Language, value => Preferences.Current.Language = value, code)) changed();
-                else failed();
-            }, code == Preferences.Current.Language);
-            chip.name = "Language:" + code;
-            var font = GameLocale.Font(code);
-            if (font != null) UiKit.LabelOf(chip).font = font;
-        }
-    }
-
-    private static void BuildDefaults(Transform content)
-    {
-        var status = UiControls.Caption(content, Texts.Get("prefs.defaultsNote"));
-        var values = Preferences.Current.NewColonies;
-        var settings = ConsoleUI.SettingsScroll(content);
-        foreach (var config in Preferences.Difficulty)
-        {
-            if (!Preferences.ShowDifficulty(config)) continue;
-            ConsoleUI.BuildDifficultyChoices(settings, config, () => values.TryGetValue(config.id, out var id) ? id : null, (id, refresh) =>
-            {
-                values.TryGetValue(config.id, out string previous);
-                if (id == null) values.Remove(config.id);
-                else values[config.id] = id;
-                if (!Preferences.TrySave())
-                {
-                    if (previous == null) values.Remove(config.id);
-                    else values[config.id] = previous;
-                    status.text = Texts.Get("prefs.failed");
-                }
-                refresh();
-            }, true);
-        }
+            Open(parent);
+            // The row behind the window still shows the old language.
+            if (parent.TryGetComponent<ModsScreen>(out var screen)) AccessTools.Method(typeof(ModsScreen), "BuildDisplay")?.Invoke(screen, null);
+        });
+        dialog.AddButton("OptionsClose", Texts.Get("prefs.close"), Dialog.Close, true);
     }
 }

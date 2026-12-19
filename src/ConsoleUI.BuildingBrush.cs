@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 // Placing finished buildings with the game's own build tool.
 public sealed partial class ConsoleUI
@@ -6,20 +7,11 @@ public sealed partial class ConsoleUI
     private BuildTool brushTool;
     private bool raisedInstantBuild;
 
-    private void StartBuildingPlacement(SpawnCatalog.Entry item)
-    {
-        if (panel == null || placementBar != null || item?.Building == null) return;
-        if (TakeBrush(item.Building))
-            OpenPlacementBar(Get("terminal.buildingBrush", item.Name, GameUtil.GetActionString(Action.RotateBuilding)));
-        else
-            SetHint(Get("hint.noPreview", item.Name));
-    }
-
-    private bool TakeBrush(BuildingDef def)
+    private bool TakeBrush(BuildingDef def, IEnumerable<Tag> chosen)
     {
         var tool = BuildTool.Instance;
         if (tool == null || PlayerController.Instance == null || def.BuildingPreview == null) return false;
-        var materials = def.DefaultElements();
+        var materials = new List<Tag>(chosen);
         if (materials.Count == 0) materials.Add(SimHashes.Steel.CreateTag());
         // The stock tool finishes a building at once only while this global flag is up. Raise it
         // for the life of the brush, and leave it alone if the player already had it on.

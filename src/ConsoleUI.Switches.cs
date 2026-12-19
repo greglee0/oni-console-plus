@@ -16,7 +16,7 @@ public sealed partial class ConsoleUI
 
     private static void BuildSwitches(Transform page)
     {
-        WrappedNote(page, Get("toggle.sessionNote")).color = UiTheme.InkMuted;
+        SettingsPages.Note(page, Get("toggle.sessionNote")).color = UiTheme.InkMuted;
         foreach (var cheat in SwitchOrder)
         {
             string key = KeyOf(cheat);

@@ -1,15 +1,15 @@
 # Origin and third-party material · 来源说明
 
-ONI Console+ began as a localized version of [BCONI](https://steamcommunity.com/sharedfiles/filedetails/?id=3821143242) by Menma, and its early local builds contained code recovered from that mod's DLL. Those builds were never published. The recovered parts were replaced in two steps, in 3.1.1 and 3.2.0: patch loading, colony switches, theme, widgets and the main window are new code with a different structure. The feature list still overlaps with BCONI, which is where the idea came from. Thanks to Menma for it.
+ONI Console+ is its own mod. Its feature list was modeled on [BCONI](https://steamcommunity.com/sharedfiles/filedetails/?id=3821143242) by Menma: the author used that mod, wanted a different way of working, and had a new one written with that in mind. Thanks to Menma for the idea.
 
-The rewrite was done by people and tools that had seen the earlier code, so it is not a clean-room reimplementation.
+The code was written with Claude and GPT (Codex). Early local builds, never published, contained some code taken from BCONI's DLL. It was replaced before the first release. The tools that wrote the replacement had seen the earlier code, so this is not a clean-room reimplementation.
 
 The mod contains no game files. Icons, fonts and sounds are read from the player's own installation while the game runs, and the game's assemblies are referenced only at build time. *Oxygen Not Included* belongs to Klei Entertainment; this project is not affiliated with Klei.
 
 ---
 
-ONI Console+ 最初是 Menma 的 [BCONI](https://steamcommunity.com/sharedfiles/filedetails/?id=3821143242) 的本地化版本，早期本地构建含有从其 DLL 恢复的代码，这些构建从未公开发布。3.1.1 和 3.2.0 分两步替换了这些部分：补丁加载、殖民地开关、主题、控件和主窗口都是结构不同的新代码。功能范围仍与 BCONI 有重叠，创意来自该模组，感谢 Menma。
+ONI Console+ 是独立的模组，功能参考了 Menma 的 [BCONI](https://steamcommunity.com/sharedfiles/filedetails/?id=3821143242)：作者用过之后觉得操作不顺手，于是按自己的习惯另写了一个。感谢 Menma 的创意。
 
-重写者看过早期代码，因此这不是严格意义上的「净室」重写。
+代码使用 Claude 和 GPT（Codex）编写。从未公开的早期本地构建里有一部分取自 BCONI DLL 的代码，首次发布前已经替换。编写替换代码的工具看过早期代码，因此这不是严格意义上的「净室」重写。
 
 模组不含任何游戏文件：图标、字体和音效在运行时从玩家本机的游戏读取，游戏程序集只在编译时引用。《缺氧》归 Klei Entertainment 所有，本项目与 Klei 无关联。

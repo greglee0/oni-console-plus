@@ -19,6 +19,7 @@ internal sealed class Preferences
     public bool DefaultBuildingBrush = true;
     public bool FastBlueprintPrinting = true;
     public bool FreeBuildDirectPlacement;
+    public bool ChooseStartingDuplicants, ChoosePrintingPod;
     public float QuickBuildSeconds = DefaultQuickBuildSeconds;
     public float SpawnDescriptionDelay = DefaultSpawnDescriptionDelay;
     public bool SpawnDescriptionsEnabled = true;
@@ -89,6 +90,17 @@ internal sealed class Preferences
         if (TrySave()) return true;
         write(previous);
         return false;
+    }
+
+    // Back to the defaults, except for lists the player built up by hand.
+    internal static bool TryReset()
+    {
+        var previous = Current;
+        Current = new Preferences { Format = 1, FavoriteSpawns = previous.FavoriteSpawns, RecentSpawns = previous.RecentSpawns, NewColonies = previous.NewColonies };
+        bool saved = TrySave();
+        if (!saved) Current = previous;
+        Hotkey.Use(Current.ToggleKey);
+        return saved;
     }
 
     internal static bool TrySave()

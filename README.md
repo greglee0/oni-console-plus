@@ -1,22 +1,70 @@
 # ONI Console+
 
-[简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md) · [Build from source](docs/build.md) · [Origin](NOTICE.md)
+**English** · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [한국어](README.ko.md)
 
 A colony console for *Oxygen Not Included*. Press **O** in a colony, or click the Oxygen icon at the right edge of the screen.
 
-![The console with the colony switches and the generator](docs/screenshots/console-generator.png)
+[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3859177580) · [Download](https://github.com/greglee0/oni-console-plus/releases/latest) · [Changelog](CHANGELOG.md) · [Build from source](docs/build.md) · [Origin](NOTICE.md)
 
-## Features
+![The console: map tools and colony switches on the left, the generator on the right](docs/screenshots/console-generator.jpg)
 
-- **Generator**: search materials, items, critters, plants and buildings, then click the map to place them. Set quantity, mass and temperature where they apply. Right-click an entry for batches, delivery to a duplicant, or favorites.
-- **Map tools**: fill, sample, change temperature, clear debris, destroy by object type, and reveal the map. One click starts a tool, and a small window next to the map switches between them. The affected cells are outlined, strokes can be painted, and the last one can be undone.
-- **Duplicant editor**: change or lock vitals, unlock skills, add or remove traits, rename, and teleport.
-- **Colony switches**: free construction, quick construction, instant research, unlimited items, invincible duplicants, free power and all research. They are off again after every load.
-- **Settings**: hotkey, default batch size, construction time, blueprint printing speed, difficulty, defaults for new colonies, and language. Also under **Options** in the Mods menu. Languages: 简体中文, 繁體中文, English, Deutsch, Русский, 한국어.
+## Place anything
 
-| Destroy tool | Duplicant editor |
+Search materials, items, critters, plants and buildings, then click the map to place them. The window at the right sets what applies to the chosen thing: mass and temperature, a plant's growth and mutation, a critter's age and taming, an egg's progress, food freshness, or the material of each building part. Right-click an entry for batches, delivery to a duplicant, or favorites.
+
+| Plants by growth stage and mutation | Buildings in the material you pick |
 | --- | --- |
-| ![Destroy tool with the affected cells outlined](docs/screenshots/map-tool.png) | ![Duplicant list, values and traits](docs/screenshots/duplicant-editor.png) |
+| ![Plants by growth stage and mutation](docs/screenshots/placing-plants.jpg) | ![Buildings in the material you pick](docs/screenshots/building-materials.jpg) |
+
+## Map tools
+
+Fill, sample, change temperature, clear debris, destroy by object type, and reveal the map. One click starts a tool, and the small window switches between them. The affected cells are outlined, strokes can be painted, and the last one can be undone.
+
+![The Destroy tool outlines what it will affect](docs/screenshots/map-tool.jpg)
+
+## Duplicant editor
+
+Change or lock vitals, unlock skills, add or remove traits, rename, and teleport.
+
+![Duplicant list, values and traits](docs/screenshots/duplicant-editor.jpg)
+
+## Choose your starting duplicants
+
+Off by default. Turn it on under **Options → Start & printing pod**. Each card then gets a **Choose…** button for the person, name, up to three interests, traits, and reactions to stress and joy.
+
+| A button on each card | Looks, interests and traits |
+| --- | --- |
+| ![A button on each card](docs/screenshots/choose-starting-duplicants.jpg) | ![Looks, interests and traits](docs/screenshots/duplicant-designer.jpg) |
+
+## Printing pod: reroll and choose
+
+Off by default, on the same page. **Reroll** draws one card again, **Reroll all** the whole pod, and **Choose…** picks the duplicant or the contents and amount of a care package.
+
+| Reroll and choose on every card | Every care package, with its amount |
+| --- | --- |
+| ![Reroll and choose on every card](docs/screenshots/printing-pod.jpg) | ![Every care package, with its amount](docs/screenshots/care-packages.jpg) |
+
+## Colony switches
+
+For the current colony only. All of them are off again after a load.
+
+| Switch | Effect |
+| --- | --- |
+| Free construction | Build from the game's menu without research or materials |
+| Quick construction | Construction takes one game second; the time can be changed |
+| Instant research | The selected research finishes at once |
+| Unlimited items | Using stock does not reduce it |
+| Duplicant god mode | No damage, suffocation, hunger or stress |
+| Free power | Machines run without power or wires |
+| All research complete | Everything counts as researched while it is on |
+
+## Settings
+
+Hotkey, language, batch size, construction time, blueprint printing speed, difficulty and defaults for new colonies, sorted into pages. **Options** in the Mods menu opens the same settings.
+
+Languages in the game: 简体中文, 繁體中文, English, Deutsch, Русский, 한국어.
+
+![Settings, sorted into pages](docs/screenshots/settings.jpg)
 
 ## Controls
 
@@ -30,13 +78,14 @@ A colony console for *Oxygen Not Included*. Press **O** in a colony, or click th
 ## Before you use it
 
 - Back up your save before large edits. Undo restores terrain and temperature, but not destroyed buildings, plants, critters or items.
-- Do not enable the original BCONI at the same time. Both mods change the same game methods.
+- Do not enable BCONI at the same time. Both mods change the same game methods.
 - Turning on sandbox mode for a save permanently disables achievements for it. The console asks first.
 
-## Install manually
+## Install
 
-Put the `ONI-Console-Plus` folder from a release into `Documents/Klei/OxygenNotIncluded/mods/Local/`, then enable **ONI Console+** in the Mods menu. Settings are stored in `mods/config/greglee0.ONIConsolePlus.json`.
+- **Steam Workshop** (recommended): [subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=3859177580), then enable **ONI Console+** in the Mods menu. Updates arrive by themselves.
+- **Manually**: put the `ONI-Console-Plus` folder from the [latest release](https://github.com/greglee0/oni-console-plus/releases/latest) into `Documents/Klei/OxygenNotIncluded/mods/Local/`. Use one of the two, not both.
 
 ## License
 
-[MIT](LICENSE). Not affiliated with Klei Entertainment.
+[MIT](LICENSE). The features are modeled on BCONI by Menma, and the code was written with Claude and GPT; see [Origin](NOTICE.md). Not affiliated with Klei Entertainment.

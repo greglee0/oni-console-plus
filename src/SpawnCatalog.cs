@@ -6,7 +6,7 @@ using UnityEngine;
 
 internal static class SpawnCatalog
 {
-    internal const float DefaultFluidMassKg = 100f;
+    internal const float DefaultMassKg = 100f;
 
     internal static readonly string[] Categories = { "all", "favorite", "recent", "metal", "solid", "liquid", "gas", "food",
         "seed", "egg", "equipment", "industrial", "building", "life", "other", "mod" };
@@ -147,11 +147,11 @@ internal static class SpawnCatalog
     private static string DisplayName(string name, string id) => string.IsNullOrWhiteSpace(name) ||
         name.StartsWith("MISSING.", StringComparison.OrdinalIgnoreCase) ? id : STRINGS.UI.StripLinkFormatting(name);
 
-    internal static void SpawnBatch(int cell, Entry item, int quantity, ref int count)
+    internal static void SpawnBatch(int cell, Entry item, int quantity, SpawnOptions options, ref int count)
     {
         foreach (int target in PlacementCells(cell, item, quantity))
         {
-            if (Spawn(target, item)) count++;
+            if (Spawn(target, item, options)) count++;
             if (count == quantity) return;
         }
     }
@@ -168,7 +168,7 @@ internal static class SpawnCatalog
     }
 
     // Fluids have no pickupable prefab. One native simulation message can add a whole batch.
-    internal static bool SpawnFluidWithParameters(int cell, Entry item, float massKg, float temperatureKelvin)
+    internal static bool SpawnFluid(int cell, Entry item, float massKg, float temperatureKelvin)
     {
         if (Grid.Solid[cell] || !item.IsFluid || !(massKg > 0f) || float.IsInfinity(massKg) ||
             !(temperatureKelvin > 0f) || float.IsInfinity(temperatureKelvin)) return false;
@@ -177,20 +177,22 @@ internal static class SpawnCatalog
         return true;
     }
 
-    internal static bool Spawn(int cell, Entry item)
+    internal static bool Spawn(int cell, Entry item, SpawnOptions options)
     {
         if (item.Building != null)
         {
             if (!item.Building.IsValidPlaceLocation(null, cell, Orientation.Neutral, out _)) return false;
-            item.Building.Build(cell, Orientation.Neutral, null, item.Building.DefaultElements(), 298.15f);
+            // A building must not be placed hotter than its material can stand.
+            float limit = ElementLoader.GetMinMeltingPointAmongElements(options.Materials) - 10f;
+            item.Building.Build(cell, Orientation.Neutral, null, options.Materials, Mathf.Min(298.15f, limit));
             return true;
         }
         if (Grid.Solid[cell]) return false;
         if (item.Element != null)
         {
-            if (item.IsFluid) return SpawnFluidWithParameters(cell, item, DefaultFluidMassKg, item.Element.defaultValues.temperature);
-            item.Element.substance.SpawnResource(Grid.CellToPosCBC(cell, Grid.SceneLayer.Ore), 100f,
-                item.Element.defaultValues.temperature, byte.MaxValue, 0);
+            float kelvin = options.Kelvin(item.Element.defaultValues.temperature);
+            if (item.IsFluid) return SpawnFluid(cell, item, options.MassKg, kelvin);
+            item.Element.substance.SpawnResource(Grid.CellToPosCBC(cell, Grid.SceneLayer.Ore), options.MassKg, kelvin, byte.MaxValue, 0);
             return true;
         }
         var prefab = item.Prefab.gameObject;
@@ -199,7 +201,7 @@ internal static class SpawnCatalog
             var minion = Util.KInstantiate(prefab, Grid.CellToPosCBC(cell, Grid.SceneLayer.Move));
             Immigration.Instance.ApplyDefaultPersonalPriorities(minion);
             minion.SetActive(true);
-            new MinionStartingStats(item.Prefab.PrefabTag, is_starter_minion: false).Apply(minion);
+            (options.Design?.Create() ?? new MinionStartingStats(item.Prefab.PrefabTag, is_starter_minion: false)).Apply(minion);
             minion.GetMyWorld().SetDupeVisited();
             return true;
         }
@@ -210,10 +212,12 @@ internal static class SpawnCatalog
         var created = GameUtil.KInstantiate(prefab, position, layer);
         if (created.GetComponent<ElementChunk>() != null && created.TryGetComponent<PrimaryElement>(out var primary))
         {
-            primary.Mass = 100f;
+            primary.Mass = DefaultMassKg;
             primary.Temperature = primary.Element.defaultValues.temperature;
         }
+        options.BeforeStart(created);
         created.SetActive(true);
+        options.ApplyWhenReady(created);
         return true;
     }
 }

@@ -49,10 +49,9 @@ public sealed partial class ConsoleUI
     private void Close()
     {
         StopPlacement(false);
-        choosingHotkey = false;
+        HotkeyChoice.Cancel();
         ForgetSpawnGrid();
         ForgetDuplicantPage();
-        hotkeyButton = null;
         hintLabel = null;
         tabs = null;
         if (panel == null) return;
@@ -121,7 +120,7 @@ public sealed partial class ConsoleUI
     private void OnTabChanged(int tab)
     {
         lastTab = tab;
-        choosingHotkey = false;
+        HotkeyChoice.Cancel();
         CloseSpawnMenu();
         if (tab == ConsoleTab) RefreshSpawnRows();
         if (tab == DuplicantsTab) UpdateDuplicantValues();
@@ -137,7 +136,7 @@ public sealed partial class ConsoleUI
         BuildSpawnGrid(Pane(page, "Generator", SidebarShare, 1f, 5f, 0f));
     }
 
-    private static RectTransform Pane(Transform parent, string name, float from, float to, float left, float right)
+    internal static RectTransform Pane(Transform parent, string name, float from, float to, float left, float right)
     {
         var pane = UiKit.Node(name, parent, typeof(Image), typeof(HoverZone));
         UiKit.Paint(pane, UiTheme.Field, UiTheme.Box);
@@ -146,15 +145,10 @@ public sealed partial class ConsoleUI
         return rect;
     }
 
-    private static Transform Scrolling(Transform parent, string name) =>
-        StackContent(SpawnScroll(parent, name, 8f, 8f, 8f, 8f));
+    private static Transform Scrolling(Transform parent, string name) => ScrollArea(parent, name, 8f, 8f, 8f, 8f);
 
-    internal static Transform SettingsScroll(Transform parent)
-    {
-        var area = SpawnScroll(parent, "DefaultsScroll", 0f, 0f, 0f, 0f);
-        UiKit.Grow(area.gameObject, 1f).flexibleHeight = 1f;
-        return StackContent(area);
-    }
+    internal static Transform ScrollArea(Transform parent, string name, float left, float bottom, float right, float top) =>
+        StackContent(SpawnScroll(parent, name, left, bottom, right, top));
 
     private static Transform StackContent(ScrollRect area)
     {
@@ -164,7 +158,7 @@ public sealed partial class ConsoleUI
         return area.content;
     }
 
-    private static TextMeshProUGUI SectionTitle(Transform parent, string text)
+    internal static TextMeshProUGUI SectionTitle(Transform parent, string text)
     {
         var title = UiControls.Caption(parent, text);
         title.fontSizeMax = 19f;

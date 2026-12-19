@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 public sealed partial class ConsoleUI
 {
-    private static void BuildDifficulty(Transform parent)
+    internal static void BuildDifficulty(Transform parent)
     {
         var game = CustomGameSettings.Instance;
         if (game == null) return;

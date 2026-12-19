@@ -10,7 +10,7 @@ internal sealed class OwnedWindow : MonoBehaviour
 
     private void OnEnable()
     {
-        canvas = GetComponentInParent<Canvas>();
+        canvas = GetComponentInParent<Canvas>()?.rootCanvas;
         Visible.Add(this);
     }
 

@@ -9,7 +9,6 @@ public sealed partial class ConsoleUI : MonoBehaviour
 
     private Game colony;
     private bool running = true;
-    private bool choosingHotkey;
 
     internal static void CreateHost()
     {
@@ -20,8 +19,6 @@ public sealed partial class ConsoleUI : MonoBehaviour
     }
 
     internal static bool PointerOverWindow(Vector2 point) => OwnedWindow.Contains(point);
-
-    internal bool ChoosingHotkey => choosingHotkey;
 
     private static RectTransform Overlay
     {
@@ -34,9 +31,10 @@ public sealed partial class ConsoleUI : MonoBehaviour
 
     private static bool FullscreenMenuOpen => ManagementMenu.Instance != null && ManagementMenu.Instance.IsFullscreenUIActive();
 
-    private bool InColony => running && colony != null && !colony.IsLoading() && Overlay != null;
+    // Not while a new colony's duplicants are still being chosen.
+    private bool InColony => running && colony != null && !colony.IsLoading() && colony.GameStarted() && Overlay != null;
 
-    internal bool CanToggle() => InColony && !choosingHotkey && !FullscreenMenuOpen && ModsScreenOptions.Window == null &&
+    internal bool CanToggle() => InColony && !HotkeyChoice.Active && !FullscreenMenuOpen && Dialog.Current == null &&
         !(PlayerController.Instance != null && PlayerController.Instance.ActiveTool is BuildTool) &&
         !InputGate.AnyTextFieldFocused() && !ModifierHeld();
 
@@ -54,9 +52,9 @@ public sealed partial class ConsoleUI : MonoBehaviour
         if (InColony)
         {
             PlaceLauncher(Overlay);
-            if (choosingHotkey) ReadHotkeyChoice();
-            else if (Input.GetKeyDown(Hotkey.Key) && CanToggle()) ToggleConsole();
+            if (Input.GetKeyDown(Hotkey.Key) && CanToggle()) ToggleConsole();
         }
+        HotkeyChoice.Poll();
         // The game's right click, or another tool from its menus, ends ours and returns to the map.
         if (placementBar != null && PlayerController.Instance != null && !OwnToolActive) Close();
         if (panel != null && canvasSize != Overlay?.rect.size) FitWindow();
@@ -87,6 +85,8 @@ public sealed partial class ConsoleUI : MonoBehaviour
         colony = Game.Instance;
         spawnCatalog = null;
         spawnIcons.Clear();
+        keptOptions.Clear();
+        shelf.Clear();
     }
 
     private void LeaveColony()

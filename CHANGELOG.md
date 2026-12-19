@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.5.0
+
+Added
+- Placing from the generator uses the same window at the right as the map tools, with the things that apply to the chosen entry: mass and temperature, plant growth and mutation, critter age and taming, egg progress, food freshness, condition of equipment, and building materials. Each entry keeps its values until another colony is loaded.
+- Recently used entries are one click away while placing.
+- Duplicants placed from the generator can be designed: person, name, interests, traits and reactions.
+- Choose starting duplicants, with the same designer. Off by default.
+- The printing pod can be rerolled, one card or all, and its duplicants and care packages chosen. Off by default.
+- Reset settings.
+
+Changed
+- Settings are sorted into pages. Options in the Mods menu opens the same pages, so every setting can be changed there too.
+- The console can no longer be opened while a new colony's duplicants are still being chosen.
+
 ## 3.4.0
 
 - Descriptions open beside the list instead of over it. The first appears after half a second (it was two), and the next one at once. Map tools now have descriptions too.

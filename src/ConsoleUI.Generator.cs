@@ -19,19 +19,13 @@ public sealed partial class ConsoleUI
         ["seed"] = "BasicSingleHarvestPlantSeed", ["egg"] = "HatchEgg", ["equipment"] = "AtmoSuit", ["industrial"] = "BasicBooster",
         ["building"] = "Ladder", ["life"] = "Hatch"
     };
-    private const int SpawnsPerFrame = 24;
-    private Coroutine batchPlacement;
-    private RectTransform placementBar;
-    private TextMeshProUGUI placementLabel, spawnCountLabel, spawnEmptyLabel;
+    private TextMeshProUGUI spawnCountLabel, spawnEmptyLabel;
     private ScrollRect spawnScroll;
     private List<SpawnCatalog.Entry> spawnCatalog;
     private List<SpawnCatalog.Entry> filteredSpawn = new List<SpawnCatalog.Entry>();
-    private SpawnCatalog.Entry spawnSelection;
     private string spawnCategory = "all", spawnQuery = "";
     private (int first, int columns, int count, float width, float height) spawnLayout;
     private bool spawnEscapeDown;
-    private int spawnQuantity;
-    private TMP_InputField spawnQuantityInput, spawnMassInput, spawnTemperatureInput;
     private readonly List<SpawnTile> spawnRows = new List<SpawnTile>();
     private readonly Dictionary<string, Tuple<Sprite, Color>> spawnIcons = new Dictionary<string, Tuple<Sprite, Color>>();
     private readonly Dictionary<string, GameObject> spawnFilters = new Dictionary<string, GameObject>();
@@ -208,217 +202,6 @@ public sealed partial class ConsoleUI
 
     private void BindSpawnTile(SpawnTile tile, SpawnCatalog.Entry item) => BindSpawnTile(tile, item, SpawnIcon(item));
 
-    private void ChooseSpawnTile(SpawnCatalog.Entry item)
-    {
-        if (item == null) return;
-        if (placementBar != null && spawnSelection != null) StopPlacement(true);
-        Preferences.RememberSpawn(item.Id);
-        if (item.Building != null && Preferences.Current.DefaultBuildingBrush &&
-            item.Building.BuildingPreview != null) StartBuildingPlacement(item);
-        else StartPlacement(item, 1);
-    }
-
-    private void StartPlacement(SpawnCatalog.Entry item, int quantity)
-    {
-        if (panel == null || item == null || placementBar != null) return;
-        TakeDefaultTool();
-        spawnSelection = item;
-        spawnQuantity = quantity;
-        OpenPlacementBar(Get("terminal.placing", item.Name, quantity));
-        BuildPlacementParameters(item, quantity);
-    }
-
-    private void BuildPlacementParameters(SpawnCatalog.Entry item, int quantity)
-    {
-        // Keep the same bottom margin as the smaller map-action prompt.
-        placementBar.sizeDelta = new Vector2(placementBar.sizeDelta.x, 98f);
-        placementBar.anchoredPosition += new Vector2(0f, 16f);
-        UiKit.Inset(placementLabel.gameObject, 12f, 55f, 99f, 3f);
-        var group = UiKit.Node("PlacementParameters", placementBar);
-        UiKit.Inset(group, 12f, 8f, 99f, 46f);
-        spawnQuantityInput = Add("SpawnQuantity", "spawn.placeQuantity", quantity.ToString(CultureInfo.InvariantCulture), 0);
-        spawnQuantityInput.characterLimit = 0;
-        if (item.IsFluid)
-        {
-            // Round-trip the native float before converting units so common values show as, e.g., 20, not 19.99999.
-            string nativeKelvin = item.Element.defaultValues.temperature.ToString("R", CultureInfo.InvariantCulture);
-            double celsius = double.Parse(nativeKelvin, CultureInfo.InvariantCulture) - 273.15d;
-            spawnMassInput = Add("SpawnMassPerUnit", "spawn.placeMassPerUnit", SpawnCatalog.DefaultFluidMassKg.ToString(CultureInfo.InvariantCulture), 1);
-            spawnTemperatureInput = Add("SpawnTemperatureCelsius", "spawn.placeTemperature", celsius.ToString("0.########", CultureInfo.InvariantCulture), 2);
-        }
-
-        TMP_InputField Add(string name, string labelKey, string value, int column)
-        {
-            string caption = Get(labelKey);
-            var field = UiControls.Input(group.transform, caption, value, _ => UpdatePlacementParameterHint());
-            field.name = name;
-            HoverCard.Attach(field.gameObject, caption, near: true);
-            var label = UiKit.Text(group.transform, caption, 13f, UiTheme.Accent, TextAlignmentOptions.MidlineLeft);
-            label.name = name + "Label";
-            UiKit.Shrink(label, 10f);
-            Position((RectTransform)field.transform, 0f, -17f);
-            Position(label.rectTransform, 27f, 0f);
-            return field;
-
-            void Position(RectTransform rect, float bottom, float top)
-            {
-                rect.anchorMin = new Vector2(column / 3f, 0f);
-                rect.anchorMax = new Vector2((column + 1) / 3f, 1f);
-                rect.offsetMin = new Vector2(0f, bottom);
-                rect.offsetMax = new Vector2(-8f, top);
-            }
-        }
-    }
-
-    private void UpdatePlacementParameterHint()
-    {
-        if (spawnSelection == null || placementLabel == null || batchPlacement != null) return;
-        placementLabel.text = TryReadPlacementParameters(spawnSelection, out int count, out _, out _, out string error)
-            ? Get("terminal.placing", spawnSelection.Name, count) : Get(error);
-    }
-
-    private bool TryReadPlacementParameters(SpawnCatalog.Entry item, out int count, out float massKg, out float kelvin, out string error)
-    {
-        massKg = kelvin = 0f;
-        error = "spawn.placeInvalidQuantity";
-        if (!int.TryParse(spawnQuantityInput?.text?.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out count) || count <= 0)
-            return false;
-        if (item.IsFluid)
-        {
-            error = "spawn.placeInvalidMass";
-            if (!TryDecimal(spawnMassInput?.text, out double perUnit)) return false;
-            double total = perUnit * count;
-            if (!(total > 0d) || total > float.MaxValue || (massKg = (float)total) <= 0f) return false;
-
-            error = "spawn.placeInvalidTemperature";
-            if (!TryDecimal(spawnTemperatureInput?.text, out double celsius)) return false;
-            kelvin = (float)(celsius + 273.15d);
-            if (!(kelvin >= 1f && kelvin <= 9999f)) return false;
-        }
-        error = null;
-        return true;
-
-        static bool TryDecimal(string text, out double value) =>
-            double.TryParse(text?.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out value);
-    }
-
-    private void OpenPlacementBar(string instruction)
-    {
-        var bar = UiKit.Node("PlacementBar", panel.transform.parent, typeof(Image), typeof(OwnedWindow), typeof(HoverZone));
-        placementBar = (RectTransform)bar.transform;
-        placementBar.anchorMin = placementBar.anchorMax = placementBar.pivot = new Vector2(.5f, .5f);
-        var bounds = ((RectTransform)placementBar.parent).rect;
-        placementBar.sizeDelta = new Vector2(Mathf.Min(630f, bounds.width - 12f), 66f);
-        placementBar.anchoredPosition = new Vector2(0f, -bounds.height * .5f + 49f);
-        UiKit.Paint(bar, UiTheme.Surface, UiTheme.Box);
-        placementLabel = UiKit.Text(bar.transform, instruction, 16f, UiTheme.Ink, TextAlignmentOptions.MidlineLeft, 12f, 2f, 99f, 2f);
-        UiKit.Shrink(placementLabel, 12f);
-        WindowDrag.AttachTitle(placementLabel, placementBar);
-        var back = UiKit.Button(bar.transform, Get("spawn.back"), () => StopPlacement(true));
-        var rect = (RectTransform)back.transform;
-        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, .5f);
-        rect.anchoredPosition = new Vector2(-8f, 0f);
-        rect.sizeDelta = new Vector2(84f, 42f);
-        panel.SetActive(false);
-    }
-
-    private void StopPlacement(bool showPanel)
-    {
-        if (placementBar == null) return;
-        if (batchPlacement != null)
-        {
-            StopCoroutine(batchPlacement);
-            batchPlacement = null;
-        }
-        DropBrush();
-        UiKit.Discard(placementBar.gameObject);
-        placementBar = null;
-        placementLabel = null;
-        spawnSelection = null;
-        spawnQuantityInput = spawnMassInput = spawnTemperatureInput = null;
-        ResetMapPick();
-        if (showPanel && panel != null)
-        {
-            panel.SetActive(true);
-            panel.transform.SetAsLastSibling();
-            FitWindow();
-        }
-    }
-
-    private bool HandleSpawnerClick()
-    {
-        if (brushTool != null || placementBar == null || spawnSelection == null || Game.Instance == null || Camera.main == null ||
-            CameraController.Instance == null || CameraController.Instance.DisableUserCameraControl ||
-            FullscreenMenuOpen || UnityEngine.EventSystems.EventSystem.current?.IsPointerOverGameObject() == true)
-            return false;
-        int cell = Grid.PosToCell(PlayerController.GetCursorPos(KInputManager.GetMousePos()));
-        PlaceSelection(cell);
-        return true;
-    }
-
-    private void PlaceSelection(int cell)
-    {
-        if (spawnSelection == null || placementLabel == null || batchPlacement != null) return;
-        if (!MapActions.Valid(cell)) { placementLabel.text = Get("map.invalidCell"); return; }
-        if (spawnSelection.Building == null && Grid.Solid[cell]) { placementLabel.text = Get("spawn.blocked"); return; }
-        var item = spawnSelection;
-        if (!TryReadPlacementParameters(item, out int requested, out float massKg, out float kelvin, out string errorKey))
-        { placementLabel.text = Get(errorKey); return; }
-        spawnQuantity = requested;
-        if (item.IsFluid)
-        {
-            try { ReportPlacement(item, SpawnCatalog.SpawnFluidWithParameters(cell, item, massKg, kelvin) ? requested : 0, requested); }
-            catch (Exception error) { PlacementError(error); }
-            return;
-        }
-        if (requested <= SpawnsPerFrame)
-        {
-            int count = 0;
-            try { SpawnCatalog.SpawnBatch(cell, item, requested, ref count); }
-            catch (Exception error) { PlacementError(error); if (count == 0) return; }
-            ReportPlacement(item, count, requested);
-        }
-        else batchPlacement = StartCoroutine(PlaceOverFrames(cell, item, requested));
-    }
-
-    private IEnumerator PlaceOverFrames(int cell, SpawnCatalog.Entry item, int requested)
-    {
-        // Yield before entering the loop so the coroutine handle is established even on a quick failure.
-        placementLabel.text = Get("terminal.spawningProgress", 0, requested);
-        int world = Grid.WorldIdx[cell];
-        yield return null;
-        int count = 0, frameAttempts = 0;
-        bool failed = false;
-        foreach (int target in SpawnCatalog.PlacementCells(cell, item, requested))
-        {
-            if (ClusterManager.Instance.activeWorldId != world) break;
-            try { if (SpawnCatalog.Spawn(target, item)) count++; }
-            catch (Exception error) { PlacementError(error); failed = true; break; }
-            if (count == requested) break;
-            if (++frameAttempts < SpawnsPerFrame) continue;
-            frameAttempts = 0;
-            placementLabel.text = Get("terminal.spawningProgress", count, requested);
-            yield return null;
-        }
-        batchPlacement = null;
-        // With nothing placed, the error is the result; do not cover it with "blocked".
-        if (!failed || count > 0) ReportPlacement(item, count, requested);
-    }
-
-    private void PlacementError(Exception error)
-    {
-        ErrorGuard.Log("ONI Console+ placement", error);
-        placementLabel.text = Get("map.failed");
-    }
-
-    private void ReportPlacement(SpawnCatalog.Entry item, int count, int requested)
-    {
-        if (count == 0) { placementLabel.text = Get("spawn.blocked"); return; }
-        var result = Get("terminal.placed", item.Name, count, requested);
-        SetHint(result);
-        placementLabel.text = result + " · " + Get("terminal.spawnAgain");
-    }
-
     internal bool HandleSpawnerEscape(bool down)
     {
         if (!down)
@@ -433,8 +216,7 @@ public sealed partial class ConsoleUI
         spawnEscapeDown = true;
         // Unity's input field also receives Escape; don't close its parent underneath it.
         if (InputGate.Editing()) return true;
-        if (choosingHotkey) ChooseHotkey(false);
-        else if (spawnMenuOverlay != null) CloseSpawnMenu();
+        if (spawnMenuOverlay != null) CloseSpawnMenu();
         else if (placementBar != null) StopPlacement(true);
         else Close();
         return true;

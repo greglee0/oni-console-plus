@@ -17,7 +17,7 @@ internal static class InputGate
         }
         var console = ConsoleUI.Active;
         // While a new hotkey is being chosen, the pressed key must not act in the game as well.
-        bool choosing = console != null && console.ChoosingHotkey && button.Type == InputEventType.KeyDown && !IsPointer(button);
+        bool choosing = HotkeyChoice.Active && button.Type == InputEventType.KeyDown && !IsPointer(button);
         if (choosing || (console != null && console.CanToggle() && Hotkey.Raised(button)))
         {
             e.Consumed = true;
@@ -48,11 +48,11 @@ internal static class InputGate
             if (!down) optionsEscapeDown = false;
             return true;
         }
-        var options = ModsScreenOptions.Window;
-        if (down && options != null)
+        if (down && (HotkeyChoice.Active || Dialog.Current != null))
         {
             optionsEscapeDown = true;
-            if (!Editing()) UiKit.Discard(options);
+            if (HotkeyChoice.Active) HotkeyChoice.Cancel();
+            else if (!Editing()) Dialog.Close();
             return true;
         }
         return ConsoleUI.Active?.HandleSpawnerEscape(down) == true;

@@ -69,7 +69,7 @@ public sealed partial class ConsoleUI
         TakeDefaultTool();
         mapPick = mode;
         mapPickWorld = ClusterManager.Instance.activeWorldId;
-        if (mode == MapPick.Rescue) OpenPlacementBar(instruction);
+        if (mode == MapPick.Rescue) OpenToolWindow("PlacementBar", Get("terminal.rescue"), instruction, null, null);
         else OpenMapToolPopup(mode, instruction);
         ShowBrushPreview();
         if (launcher != null) launcher.gameObject.SetActive(false);
