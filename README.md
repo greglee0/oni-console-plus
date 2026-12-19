@@ -12,7 +12,7 @@ A colony console for *Oxygen Not Included*. Press **O** in a colony, or click th
 - **Map tools**: fill, sample, change temperature, clear debris, destroy by object type, and reveal the map. One click starts a tool, and a small window next to the map switches between them. The affected cells are outlined, strokes can be painted, and the last one can be undone.
 - **Duplicant editor**: change or lock vitals, unlock skills, add or remove traits, rename, and teleport.
 - **Colony switches**: free construction, quick construction, instant research, unlimited items, invincible duplicants, free power and all research. They are off again after every load.
-- **Settings**: hotkey, default batch size, construction time, difficulty defaults for new colonies, and language (简体中文, 繁體中文, English, Deutsch, Русский, 한국어).
+- **Settings**: hotkey, default batch size, construction time, blueprint printing speed, difficulty, defaults for new colonies, and language. Also under **Options** in the Mods menu. Languages: 简体中文, 繁體中文, English, Deutsch, Русский, 한국어.
 
 | Destroy tool | Duplicant editor |
 | --- | --- |

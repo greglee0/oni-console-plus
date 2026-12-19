@@ -42,7 +42,7 @@ public sealed partial class ConsoleUI
         internal Image Icon;
         internal TextMeshProUGUI Title;
         internal GameObject Star;
-        internal SpawnTooltip Tooltip;
+        internal HoverCard Card;
         internal SpawnCatalog.Entry Item;
     }
 
@@ -80,7 +80,7 @@ public sealed partial class ConsoleUI
         chip.name = "Category:" + category;
         UiKit.Grow(chip, 36f);
         spawnFilters[category] = chip;
-        UiControls.Tooltip(chip, title);
+        HoverCard.Attach(chip, title, near: true);
         if (!CategoryIcons.TryGetValue(category, out string example)) return;
         var item = spawnCatalog.FirstOrDefault(entry => entry.Id == example) ?? spawnCatalog.FirstOrDefault(entry => entry.Category == category);
         if (item == null || SpawnIcon(item)?.first == null) return;
@@ -182,9 +182,8 @@ public sealed partial class ConsoleUI
         tile.Title = UiKit.Text(box.transform, "", 13f, TileInk, TextAlignmentOptions.Center, 3f, 1f, 3f, 59f);
         tile.Title.richText = false;
         UiKit.Shrink(tile.Title, 10f);
-        tile.Tooltip = box.AddComponent<SpawnTooltip>();
-        tile.Tooltip.SizingSetting = ToolTip.ToolTipSizeSetting.MaxWidthWrapContent;
-        tile.Tooltip.WrapWidth = 360f;
+        tile.Card = box.AddComponent<HoverCard>();
+        tile.Card.Allowed = () => Preferences.Current.SpawnDescriptionsEnabled;
         return tile;
     }
 
@@ -203,10 +202,7 @@ public sealed partial class ConsoleUI
     {
         tile.Item = item;
         tile.Title.text = item.Name;
-        string description = item.Description();
-        string category = Get("category." + item.Category);
-        tile.Tooltip.SetDescription(item.Name + (description.Length == 0 ? "" : "\n\n" + description) +
-            "\n\n" + category + "  ·  " + item.Source + "\n" + item.Id);
+        tile.Card.Describe(item.Name, Get("category." + item.Category) + "  ·  " + item.Source, item.Description(), item.Id);
         UiKit.SetIcon(tile.Icon, icon);
     }
 
@@ -256,7 +252,7 @@ public sealed partial class ConsoleUI
             string caption = Get(labelKey);
             var field = UiControls.Input(group.transform, caption, value, _ => UpdatePlacementParameterHint());
             field.name = name;
-            UiControls.Tooltip(field.gameObject, caption);
+            HoverCard.Attach(field.gameObject, caption, near: true);
             var label = UiKit.Text(group.transform, caption, 13f, UiTheme.Accent, TextAlignmentOptions.MidlineLeft);
             label.name = name + "Label";
             UiKit.Shrink(label, 10f);
@@ -308,7 +304,7 @@ public sealed partial class ConsoleUI
 
     private void OpenPlacementBar(string instruction)
     {
-        var bar = UiKit.Node("PlacementBar", panel.transform.parent, typeof(Image), typeof(OwnedWindow));
+        var bar = UiKit.Node("PlacementBar", panel.transform.parent, typeof(Image), typeof(OwnedWindow), typeof(HoverZone));
         placementBar = (RectTransform)bar.transform;
         placementBar.anchorMin = placementBar.anchorMax = placementBar.pivot = new Vector2(.5f, .5f);
         var bounds = ((RectTransform)placementBar.parent).rect;

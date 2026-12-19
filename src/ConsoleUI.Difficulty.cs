@@ -126,7 +126,7 @@ public sealed partial class ConsoleUI
                 refreshers.Add(selected => image.color = id == selected ? UiTheme.ButtonActive : UiTheme.ButtonIdle);
             }
             option.name = "Level:" + (id ?? "GameDefault");
-            UiControls.Tooltip(option, config.tooltip);
+            HoverCard.Attach(option, name, config.tooltip);
         }
         if (includeDefault) AddChoice(null, Get("prefs.defaultGame"));
         foreach (var level in config.GetLevels()) AddChoice(level.id, level.label);

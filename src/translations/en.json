@@ -182,8 +182,8 @@
   "prefs.freeBuildDirectPlacementNote": "Only active while Free construction is on. Valid placements from the normal build menu finish without stock, deliveries, or duplicant work. Placement rules still apply.",
   "prefs.quickBuildSeconds": "Construction time (game seconds, default 1)",
   "prefs.spawnDescriptions": "Generator item descriptions on hover",
-  "prefs.spawnDescriptionDelay": "Continuous hover delay (seconds, default 2)",
-  "prefs.timingNote": "Quick construction counts active work only. Generator hover uses real time, even while paused.",
+  "prefs.spawnDescriptionDelay": "Wait before the first description (seconds, default 0.5)",
+  "prefs.timingNote": "Quick construction counts active work only. Descriptions use real time, even while paused; after the first one, the next appears at once.",
   "prefs.invalidSeconds": "Enter a time from 0.1 to 60 seconds.",
   "help.gameplayTitle": "What the colony switches do",
   "help.gameplaySession": "Use Console → Colony switches to switch these on or off in a loaded colony. They start off whenever you load or start a colony. Finished buildings and research are not undone.",
@@ -213,5 +213,13 @@
   "spawn.favorite": "Add to favorites",
   "spawn.unfavorite": "Remove from favorites",
   "spawn.noFavorites": "No favorites yet. Right-click any entry to add it.",
-  "spawn.noRecent": "Entries you use appear here."
+  "spawn.noRecent": "Entries you use appear here.",
+  "prefs.options": "Options",
+  "prefs.general": "General",
+  "help.tool.Fill": "Fills connected cells of the same kind with a material. Limit it by cell count, or fill the whole area.",
+  "help.tool.Sample": "Reads a cell's material, mass and temperature, then continues in Fill with them.",
+  "help.tool.Temperature": "Sets the cells under the brush to a temperature. Material and mass stay the same.",
+  "help.tool.Clean": "Deletes, moves or stores loose items. Pick one item, a whole cell, or drag a rectangle.",
+  "help.tool.Destroy": "Destroys the chosen kinds of objects under the brush. Only terrain can be undone.",
+  "help.tool.Reveal": "Temporarily shows the current world and planet locations. Real exploration is not affected."
 }

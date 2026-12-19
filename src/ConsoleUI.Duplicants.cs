@@ -219,7 +219,7 @@ public sealed partial class ConsoleUI
         GameObject chip = UiControls.FlowChip(parent, (add ? "+ " : "− ") + name, () => ChangeTrait(trait, add));
         UiKit.LabelOf(chip).color = trait.PositiveTrait ? UiTheme.Positive : UiTheme.Negative;
         string detail = trait.GetTooltip();
-        UiControls.Tooltip(chip, string.IsNullOrWhiteSpace(detail) ? name : name + "\n" + detail);
+        HoverCard.Attach(chip, name, detail);
     }
 
     private static string NameOf(Trait trait)

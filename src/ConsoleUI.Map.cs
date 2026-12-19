@@ -43,7 +43,7 @@ public sealed partial class ConsoleUI
         var button = UiKit.Button(parent, labelled || sprite == null ? Get(title) : "", () => UseTool(tool));
         button.name = "Tool:" + tool;
         UiKit.Grow(button, labelled ? 40f : 34f);
-        UiControls.Tooltip(button, Get(title));
+        HoverCard.Attach(button, Get(title), labelled ? Get("help.tool." + tool) : null, near: !labelled);
         if (sprite == null) return button;
         var image = UiKit.Icon(button.transform, "ToolIcon", new Tuple<Sprite, Color>(sprite, Color.white)).rectTransform;
         image.anchorMin = image.anchorMax = image.pivot = new Vector2(labelled ? 0f : .5f, .5f);
@@ -131,7 +131,7 @@ public sealed partial class ConsoleUI
                 UiKit.Grow(tile, 68f);
                 UiKit.Inset(UiKit.Icon(tile.transform, "Icon", icon).gameObject, 14f, 26f, 14f, 6f);
                 UiKit.Shrink(UiKit.Text(tile.transform, entry.name, 12f, UiTheme.Ink, TextAlignmentOptions.Center, 4f, 2f, 4f, 42f), 9f);
-                UiControls.Tooltip(tile, entry.detail);
+                HoverCard.Attach(tile, entry.name, near: true).Footer = entry.detail;
             }
         }
         var page = UiKit.Row(results, 32f, 5f).transform;

@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.4.0
+
+- Descriptions open beside the list instead of over it. The first appears after half a second (it was two), and the next one at once. Map tools now have descriptions too.
+- The button in the Mods menu is called Options and has the size and place it has for other mods.
+- Language, fast blueprint printing and the defaults for new colonies can also be changed in the colony, under Settings.
+- A saved hover delay of exactly two seconds, the old default, is changed to the new default once.
+
 ## 3.3.0
 
 - Map tools start with one click. Their settings are only in the small tool window, which now also switches between tools.

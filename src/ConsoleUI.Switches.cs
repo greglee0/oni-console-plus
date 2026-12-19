@@ -22,7 +22,7 @@ public sealed partial class ConsoleUI
             string key = KeyOf(cheat);
             var row = SwitchRow.Create(page, Get("toggle." + key), () => ColonyCheats.IsOn(cheat), () => ColonyToggles.Flip(cheat), 38f);
             row.name = "Setting:toggle." + key;
-            if (FeaturePatches.IsSupported(cheat)) UiControls.Tooltip(row.gameObject, Get("help.gameplay." + key));
+            if (FeaturePatches.IsSupported(cheat)) HoverCard.Attach(row.gameObject, Get("toggle." + key), Get("help.gameplay." + key));
             else row.Disable(Get("toggle.unsupported"));
         }
     }

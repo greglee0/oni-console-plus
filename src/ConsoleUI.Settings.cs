@@ -12,14 +12,19 @@ public sealed partial class ConsoleUI
     private void BuildSettingsPage(Transform page)
     {
         var list = Scrolling(page, "SettingsScroll");
-        SectionTitle(list, Get("prefs.settings"));
+        SectionTitle(list, Get("prefs.language"));
+        ModsScreenOptions.BuildLanguageChoices(list, ReopenInNewLanguage, () => SetHint(Get("prefs.failed")));
+        SectionTitle(list, Get("prefs.general"));
         BuildHotkeyRow(list);
         BuildBatchSizeRow(list);
         PreferenceSwitch(list, "DefaultBuildingBrush", "terminal.defaultBrush",
             () => Preferences.Current.DefaultBuildingBrush, value => Preferences.Current.DefaultBuildingBrush = value);
+        PreferenceSwitch(list, "FastBlueprintPrinting", "prefs.fastBlueprintPrinting",
+            () => Preferences.Current.FastBlueprintPrinting, value => Preferences.Current.FastBlueprintPrinting = value);
         BuildGameplayPreferences(list);
         SectionTitle(list, Get("tab.difficulty"));
         BuildDifficulty(list);
+        UiKit.Grow(UiKit.Button(list, Get("prefs.defaults") + "…", () => ModsScreenOptions.Open(Overlay, true, true)), 34f);
         BuildGameplayHelp(list);
         SectionTitle(list, Get("terminal.help"));
         foreach (string key in new[] { "terminal.spawnMenu", "terminal.spawnInstruction", "terminal.locksSession" })
@@ -30,6 +35,17 @@ public sealed partial class ConsoleUI
         var links = UiControls.Flow(list, "Links");
         UiControls.FlowChip(links, Get("about.source"), () => UiKit.OpenUrl(RepositoryUrl)).name = "SourceRepository";
         UiControls.FlowChip(links, Get("about.openOriginal"), () => UiKit.OpenUrl(OriginalUrl)).name = "Original";
+    }
+
+    // Everything already on screen was built in the old language.
+    private void ReopenInNewLanguage()
+    {
+        DestroyLauncher();
+        if (quickEdit != null) UiKit.Discard(quickEdit);
+        quickEdit = null;
+        spawnCatalog = null;
+        lastTab = SettingsTab;
+        Open();
     }
 
     private SwitchRow PreferenceSwitch(Transform parent, string name, string caption, Func<bool> read, System.Action<bool> write)

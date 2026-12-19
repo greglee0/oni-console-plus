@@ -182,8 +182,8 @@
   "prefs.freeBuildDirectPlacementNote": "무료 건설이 켜져 있을 때만 적용됩니다. 게임 건설 메뉴에서 유효한 위치에 배치하면 재고나 운반, 복제체 작업 없이 완성됩니다. 배치 규칙은 그대로 적용됩니다.",
   "prefs.quickBuildSeconds": "건설 시간(게임 초, 기본 1)",
   "prefs.spawnDescriptions": "생성기 항목에 마우스를 올리면 설명 표시",
-  "prefs.spawnDescriptionDelay": "마우스를 계속 올려 두는 시간(초, 기본 2)",
-  "prefs.timingNote": "빠른 건설은 실제 작업 시간만 계산합니다. 생성기 설명에는 게임이 일시 정지된 때에도 실제 시간이 적용됩니다.",
+  "prefs.spawnDescriptionDelay": "첫 설명까지 대기(초, 기본 0.5)",
+  "prefs.timingNote": "빠른 건설은 실제 작업 시간만 계산합니다. 설명은 일시 정지 중에도 실제 시간을 따르며, 첫 설명 뒤에는 다음 설명이 바로 나타납니다.",
   "prefs.invalidSeconds": "0.1초 이상 60초 이하의 값을 입력하세요.",
   "help.gameplayTitle": "콜로니 스위치 설명",
   "help.gameplaySession": "콘솔 → 콜로니 스위치에서 플레이 중에 기능을 켜거나 끌 수 있습니다. 기지를 불러오거나 새로 시작할 때는 꺼집니다. 이미 건설한 건물과 완료한 연구는 되돌리지 않습니다.",
@@ -213,5 +213,13 @@
   "spawn.favorite": "즐겨찾기에 추가",
   "spawn.unfavorite": "즐겨찾기에서 제거",
   "spawn.noFavorites": "즐겨찾기가 없습니다. 항목을 우클릭해 추가하세요.",
-  "spawn.noRecent": "사용한 항목이 여기에 표시됩니다."
+  "spawn.noRecent": "사용한 항목이 여기에 표시됩니다.",
+  "prefs.options": "옵션",
+  "prefs.general": "일반",
+  "help.tool.Fill": "이어진 같은 종류의 칸을 선택한 재료로 채웁니다. 칸 수로 제한하거나 전체를 채울 수 있습니다.",
+  "help.tool.Sample": "칸의 재료, 질량, 온도를 읽고 바로 채우기에 사용합니다.",
+  "help.tool.Temperature": "브러시 범위의 칸을 목표 온도로 맞춥니다. 재료와 질량은 그대로입니다.",
+  "help.tool.Clean": "바닥의 물품을 삭제, 이동, 보관합니다. 하나씩, 칸 단위, 사각형으로 고를 수 있습니다.",
+  "help.tool.Destroy": "브러시 범위에서 선택한 종류를 파괴합니다. 지형만 되돌릴 수 있습니다.",
+  "help.tool.Reveal": "현재 세계와 행성 위치를 임시로 보여 줍니다. 실제 탐사에는 영향이 없습니다."
 }

@@ -54,14 +54,6 @@ internal static class UiControls
         label.fontStyle = selected ? FontStyles.Bold | FontStyles.Underline : FontStyles.Normal;
     }
 
-    internal static void Tooltip(GameObject target, string text)
-    {
-        var hint = target.TryGetComponent<ToolTip>(out var existing) ? existing : target.AddComponent<ToolTip>();
-        hint.SizingSetting = ToolTip.ToolTipSizeSetting.MaxWidthWrapContent;
-        hint.WrapWidth = 360f;
-        hint.SetSimpleTooltip(text);
-    }
-
     internal static TextMeshProUGUI Caption(Transform parent, string text)
     {
         var label = UiKit.Shrink(UiKit.Text(parent, text, 15f, UiTheme.Ink, TextAlignmentOptions.MidlineLeft, 2f, 0f, 2f), 11f);

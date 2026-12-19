@@ -8,11 +8,13 @@ using HarmonyLib;
 
 internal sealed class Preferences
 {
-    internal const float DefaultQuickBuildSeconds = 1f, DefaultSpawnDescriptionDelay = 2f;
+    internal const float DefaultQuickBuildSeconds = 1f, DefaultSpawnDescriptionDelay = .5f;
     internal const int RecentLimit = 40;
     internal static readonly string[] Languages = { "auto", "zh-Hans", "zh-Hant", "en", "de", "ru", "ko" };
     internal static Preferences Current { get; private set; } = new Preferences();
 
+    // Raised when a saved value needs converting. Files from before 3.4.0 have none.
+    public int Format;
     public int BatchSize = 10;
     public bool DefaultBuildingBrush = true;
     public bool FastBlueprintPrinting = true;
@@ -54,6 +56,9 @@ internal sealed class Preferences
 
     private void Repair()
     {
+        // Two seconds was the old default, chosen when the description covered the list.
+        if (Format < 1 && SpawnDescriptionDelay == 2f) SpawnDescriptionDelay = DefaultSpawnDescriptionDelay;
+        Format = 1;
         BatchSize = Math.Max(1, BatchSize);
         if (!ValidSeconds(QuickBuildSeconds)) QuickBuildSeconds = DefaultQuickBuildSeconds;
         if (!ValidSeconds(SpawnDescriptionDelay)) SpawnDescriptionDelay = DefaultSpawnDescriptionDelay;

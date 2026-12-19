@@ -182,8 +182,8 @@
   "prefs.freeBuildDirectPlacementNote": "Nur aktiv, wenn „Kostenlos bauen“ an ist. Gültig platzierte Gebäude aus dem Baumenü werden ohne Vorräte, Lieferungen oder Arbeit der Duplikanten fertig. Die Platzierungsregeln bleiben bestehen.",
   "prefs.quickBuildSeconds": "Bauzeit (Spielsekunden, Standard: 1)",
   "prefs.spawnDescriptions": "Generator-Beschreibungen bei Mauszeigerkontakt",
-  "prefs.spawnDescriptionDelay": "Wartezeit unter dem Mauszeiger (Sekunden, Standard: 2)",
-  "prefs.timingNote": "Die Bauzeit zählt nur bei aktiver Arbeit. Die Generator-Hinweise nutzen Echtzeit, auch bei pausiertem Spiel.",
+  "prefs.spawnDescriptionDelay": "Wartezeit bis zur ersten Beschreibung (Sekunden, Standard: 0,5)",
+  "prefs.timingNote": "Die Bauzeit zählt nur bei aktiver Arbeit. Beschreibungen nutzen Echtzeit, auch bei pausiertem Spiel; nach der ersten erscheint die nächste sofort.",
   "prefs.invalidSeconds": "Gib eine Zeit zwischen 0,1 und 60 Sekunden ein.",
   "help.gameplayTitle": "Was die Kolonie-Schalter tun",
   "help.gameplaySession": "Unter Konsole → Kolonie-Schalter kannst du die Funktionen jederzeit umschalten. Beim Laden oder Starten einer Kolonie sind sie aus. Fertige Gebäude und abgeschlossene Forschung bleiben erhalten.",
@@ -213,5 +213,13 @@
   "spawn.favorite": "Zu Favoriten hinzufügen",
   "spawn.unfavorite": "Aus Favoriten entfernen",
   "spawn.noFavorites": "Noch keine Favoriten. Rechtsklick auf einen Eintrag fügt ihn hinzu.",
-  "spawn.noRecent": "Benutzte Einträge erscheinen hier."
+  "spawn.noRecent": "Benutzte Einträge erscheinen hier.",
+  "prefs.options": "Optionen",
+  "prefs.general": "Allgemein",
+  "help.tool.Fill": "Füllt zusammenhängende gleichartige Zellen mit einem Material. Nach Anzahl begrenzt oder für die ganze Fläche.",
+  "help.tool.Sample": "Liest Material, Masse und Temperatur einer Zelle und macht damit beim Füllen weiter.",
+  "help.tool.Temperature": "Bringt die Zellen unter dem Pinsel auf eine Temperatur. Material und Masse bleiben gleich.",
+  "help.tool.Clean": "Löscht, verschiebt oder lagert lose Gegenstände: einzeln, pro Zelle oder als Rechteck.",
+  "help.tool.Destroy": "Zerstört die gewählten Arten von Objekten unter dem Pinsel. Nur Gelände lässt sich zurückholen.",
+  "help.tool.Reveal": "Zeigt die aktuelle Welt und Planetenpositionen vorübergehend an. Die echte Erkundung bleibt unberührt."
 }

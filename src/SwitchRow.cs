@@ -41,8 +41,10 @@ internal sealed class SwitchRow : MonoBehaviour
     {
         GetComponent<Button>().interactable = false;
         foreach (var label in GetComponentsInChildren<TextMeshProUGUI>()) label.color = UiTheme.InkMuted;
-        UiControls.Tooltip(gameObject, reason);
+        HoverCard.Attach(gameObject, LabelText, reason);
     }
+
+    private string LabelText => GetComponentInChildren<TextMeshProUGUI>().text;
 
     internal void Refresh()
     {

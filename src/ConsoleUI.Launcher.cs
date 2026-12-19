@@ -32,7 +32,7 @@ public sealed partial class ConsoleUI
         var drag = entry.GetComponent<WindowDrag>();
         drag.target = launcher;
         drag.DragFinished = SaveLauncherPosition;
-        UiControls.Tooltip(entry, Get("terminal.launcher", Hotkey.Label));
+        HoverCard.Attach(entry, Get("terminal.title"), Get("terminal.launcher", Hotkey.Label));
     }
 
     internal static Tuple<Sprite, Color> GetOxygenIcon()

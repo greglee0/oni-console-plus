@@ -139,7 +139,7 @@ public sealed partial class ConsoleUI
 
     private static RectTransform Pane(Transform parent, string name, float from, float to, float left, float right)
     {
-        var pane = UiKit.Node(name, parent, typeof(Image));
+        var pane = UiKit.Node(name, parent, typeof(Image), typeof(HoverZone));
         UiKit.Paint(pane, UiTheme.Field, UiTheme.Box);
         var rect = UiKit.Inset(pane, left, 0f, right, 0f);
         (rect.anchorMin, rect.anchorMax) = (new Vector2(from, 0f), new Vector2(to, 1f));

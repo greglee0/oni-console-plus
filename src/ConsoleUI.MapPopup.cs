@@ -13,7 +13,7 @@ public sealed partial class ConsoleUI
 
     private void OpenMapToolPopup(MapPick mode, string instruction)
     {
-        var root = UiKit.Node("MapToolPopup", panel.transform.parent, typeof(Image), typeof(OwnedWindow));
+        var root = UiKit.Node("MapToolPopup", panel.transform.parent, typeof(Image), typeof(OwnedWindow), typeof(HoverZone));
         placementBar = (RectTransform)root.transform;
         placementBar.anchorMin = placementBar.anchorMax = placementBar.pivot = new Vector2(.5f, .5f);
         var bounds = ((RectTransform)placementBar.parent).rect;

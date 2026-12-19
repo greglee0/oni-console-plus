@@ -182,8 +182,8 @@
   "prefs.freeBuildDirectPlacementNote": "僅在「免費建造」開啟時生效。用遊戲建造選單放在有效位置後直接建成，無需庫存、搬運或複製人施工。放置規則仍然有效。",
   "prefs.quickBuildSeconds": "施工時間（遊戲秒，預設 1）",
   "prefs.spawnDescriptions": "生成器物品懸停說明",
-  "prefs.spawnDescriptionDelay": "連續懸停時間（秒，預設 2）",
-  "prefs.timingNote": "快速建造只計算實際施工。生成器說明按現實時間計時，暫停時也可顯示。",
+  "prefs.spawnDescriptionDelay": "首次懸停等待（秒，預設 0.5）",
+  "prefs.timingNote": "快速建造只計算實際施工。懸停說明按現實時間計時，暫停時也會顯示；看過第一個後，移到下一個會立即顯示。",
   "prefs.invalidSeconds": "請輸入 0.1 至 60 秒之間的數值。",
   "help.gameplayTitle": "殖民地開關說明",
   "help.gameplaySession": "在「控制台 → 殖民地開關」可隨時切換。每次讀檔或開新檔皆從關閉開始；已建成的建築和實際完成的研究不會回退。",
@@ -213,5 +213,13 @@
   "spawn.favorite": "加入收藏",
   "spawn.unfavorite": "取消收藏",
   "spawn.noFavorites": "還沒有收藏。右鍵點擊任意項目即可加入。",
-  "spawn.noRecent": "用過的項目會出現在這裡。"
+  "spawn.noRecent": "用過的項目會出現在這裡。",
+  "prefs.options": "選項",
+  "prefs.general": "常用設定",
+  "help.tool.Fill": "用選定的材料填滿相連的同類格子。可按格數限制範圍，也可填滿整片區域。",
+  "help.tool.Sample": "讀取一格的材料、質量和溫度，然後直接用來填充。",
+  "help.tool.Temperature": "把筆刷範圍內的格子調到目標溫度，材料和質量不變。",
+  "help.tool.Clean": "刪除、搬運或收納地上的雜物。可點單件、整格，或拖出矩形。",
+  "help.tool.Destroy": "摧毀筆刷範圍內選中的類型：地形、建築、管線、植物、生物等。只有地形可以復原。",
+  "help.tool.Reveal": "臨時顯示目前星球和星圖上的位置。不影響真實探索進度。"
 }
