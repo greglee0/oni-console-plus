@@ -59,6 +59,10 @@ internal sealed class SettingsPages
         UiControls.Caption(list, Texts.Get("prefs.language"));
         Languages(list);
         HotkeyRow(list);
+        Switch(list, "AllowNeutroniumDestruction", "prefs.allowNeutronium",
+            () => Preferences.Current.AllowNeutroniumDestruction, value => Preferences.Current.AllowNeutroniumDestruction = value);
+        Note(list, Texts.Get("prefs.neutroniumNote"));
+        Switch(list, "SmoothTerrain", "plan.smooth", () => Preferences.Current.SmoothTerrain, value => Preferences.Current.SmoothTerrain = value);
         Switch(list, "FastBlueprintPrinting", "prefs.fastBlueprintPrinting",
             () => Preferences.Current.FastBlueprintPrinting, value => Preferences.Current.FastBlueprintPrinting = value);
         Switch(list, "SpawnDescriptionsEnabled", "prefs.spawnDescriptions",

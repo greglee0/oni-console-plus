@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.6.0
+
+- Added a map brush for terrain, natural backwalls and fog, plus geyser placement. Fog changes saved visibility; it does not pause simulation.
+- Neutronium can be placed but is protected from removal or replacement by default. Enable removal under Settings → General if needed.
+- Save up to three region blueprints and paste them across colonies. Instant paste replaces terrain and has no undo; back up first. Build orders only queue eligible buildings and may not reproduce the source.
+- Added a coordinate ruler, planning grid, whole-world framing, previewed border leveling and a visual-only straight terrain option.
+- Added a visual Debug panel for simulation speed, construction controls, spawning, teleportation and map tools. It does not require the game's Debug or Sandbox mode.
+
 ## 3.5.0
 
 Added

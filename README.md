@@ -18,9 +18,19 @@ Search materials, items, critters, plants and buildings, then click the map to p
 
 ## Map tools
 
+**O → Debug panel** provides pause, normal speeds and 10×, free and instant construction controls, duplicant spawning, teleportation and map actions. No native Debug or Sandbox mode required.
+
+**Neutronium is protected by default.** Settings → General → Allow neutronium removal opts in across saves. Protection also blocks overwriting neutronium with a blueprint or undoing a new neutronium placement. Back up before removing any.
+
+**Coordinates & grid** measures a rectangle in local cells, fits the world without revealing it and can keep grid lines visible during construction. Straight terrain edges only affect rendering. **Level borders** previews the bottom, left or right edge at 1–6 cells thick before applying. Green fills, red cuts to vacuum. Corners and the outermost layer are retained. By default only filling is permitted.
+
 Fill, sample, change temperature, clear debris, destroy by object type, and reveal the map. One click starts a tool, and the small window switches between them. The affected cells are outlined, strokes can be painted, and the last one can be undone.
 
 ![The Destroy tool outlines what it will affect](docs/screenshots/map-tool.jpg)
+
+**Map brush** paints terrain (initially neutronium), adds or removes natural backwalls and fog, and places geysers. Fog edits saved visibility, not the simulation clock. Use Destroy → Backwall for constructed walls. Neither Debug nor Sandbox is required.
+
+**Blueprints**: choose a slot, drag a visible rectangle and save. In another colony, select that slot and a mode, preview the rectangle, click its lower-left corner and confirm. Three slots are shared across saves (16,384 cells and 32 MiB each). **Back up first**: Instant replaces terrain, backwalls and loose items and cannot be undone. Choose an area without buildings or living occupants and unpause to finish. Templates include whole regular buildings, some contents and settings, loose items, plants, critters and geysers, not duplicants, special structures or jobs. Build orders are not recommended: they only queue valid buildings, and results depend on materials, support and build order.
 
 ## Duplicant editor
 

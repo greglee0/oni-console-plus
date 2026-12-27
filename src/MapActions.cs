@@ -69,10 +69,15 @@ internal static class MapActions
 
     internal static bool Valid(int cell) => Grid.IsValidBuildingCell(cell) && Grid.IsActiveWorld(cell);
 
+    // Check the existing material, not the paint selection. Terrain and backwalls are independent.
+    internal static bool Protected(SimHashes existing) => existing == SimHashes.Unobtanium && !Preferences.Current.AllowNeutroniumDestruction;
+    internal static bool ProtectedWall(int cell) => BackwallManager.HasBackwall(cell) && Protected(BackwallManager.At(cell).Element.id);
+
     internal static int Fill(int origin, Element element, float mass, float temperature, int limit, MapUndo undo)
     {
         int world = Grid.WorldIdx[origin];
         SimHashes original = Grid.Element[origin].id;
+        if (Protected(original)) { undo.SkippedProtected = true; return 0; }
         var queue = new Queue<int>();
         var seen = new HashSet<int> { origin };
         queue.Enqueue(origin);
@@ -204,7 +209,8 @@ internal static class MapActions
         foreach (int cell in cells)
         {
             area.Add(cell);
-            if (terrain && !IsFoundation(cell) && !Grid.Element[cell].IsVacuum && Grid.Element[cell].id != SimHashes.Void)
+            if (terrain && Protected(Grid.Element[cell].id)) undo.SkippedProtected = true;
+            else if (terrain && !IsFoundation(cell) && !Grid.Element[cell].IsVacuum && Grid.Element[cell].id != SimHashes.Void)
             {
                 undo.Remember(cell);
                 SimMessages.ReplaceElement(cell, SimHashes.Vacuum, CellEventLogger.Instance.SandBoxTool, 0f, 0f);
@@ -219,7 +225,8 @@ internal static class MapActions
             if (!backwall) continue;
             var wall = Grid.Objects[cell, (int)ObjectLayer.Backwall];
             if (wall != null) objects.Add(wall);
-            if (BackwallManager.HasBackwall(cell))
+            if (ProtectedWall(cell)) undo.SkippedProtected = true;
+            else if (BackwallManager.HasBackwall(cell))
             {
                 SimMessages.Dig(cell, -1, skipEvent: true, backwall: true);
                 undo.NoteLostObject();

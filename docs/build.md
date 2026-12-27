@@ -22,3 +22,5 @@ The mod is written to `dist/ONI-Console-Plus/`. Copy that folder into `Documents
 | `src/translations/` | One JSON file per language; `en.json` is the fallback |
 
 A patch that a colony switch depends on is marked `[RequiredFor(Cheat.…)]`.
+
+On Windows with the .NET Desktop runtime 9 or newer, run `pwsh -NoProfile -File ./tools/test-map.ps1 -ManagedPath <Managed folder>` to test blueprint disk round trips, fog, neutronium protection, border rules, grid sizing and mesh generation with the game's managed types outside Unity. In a disposable colony with Debug and Sandbox off, separately check the Debug panel speed controls, placement, teleportation, camera restoration, terrain appearance, preview colors, collision rejection, a save/reload and both paste modes.

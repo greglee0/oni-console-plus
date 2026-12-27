@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// The main window: title bar, three tabs and the status line.
+// The main window: title bar, tabs and the status line.
 public sealed partial class ConsoleUI
 {
     private const int ConsoleTab = 0, DuplicantsTab = 1, SettingsTab = 2;
@@ -49,6 +49,9 @@ public sealed partial class ConsoleUI
     private void Close()
     {
         StopPlacement(false);
+        debugStatus = null;
+        debugPeople = null;
+        debugRoster = null;
         HotkeyChoice.Cancel();
         ForgetSpawnGrid();
         ForgetDuplicantPage();
@@ -106,6 +109,7 @@ public sealed partial class ConsoleUI
         Add("ConsolePage", "terminal.console", BuildConsolePage);
         Add("DuplicantsPage", "terminal.duplicants", page => { BuildDuplicantsPage(page); RefreshRoster(true); });
         Add("SettingsPage", "prefs.settingsShort", BuildSettingsPage);
+        Add("DebugPage", "debug.title", BuildDebugPage);
         tabs.Changed = OnTabChanged;
 
         void Add(string page, string title, System.Action<Transform> fill) => tabs.Add(page, choose =>
@@ -131,6 +135,7 @@ public sealed partial class ConsoleUI
         var side = Scrolling(Pane(page, "Actions", 0f, SidebarShare, 0f, 5f), "ActionScroll");
         SectionTitle(side, Get("tab.map"));
         BuildToolButtons(side);
+        PlanningButtons(side);
         SectionTitle(side, Get("tab.gameplay"));
         BuildSwitches(side);
         BuildSpawnGrid(Pane(page, "Generator", SidebarShare, 1f, 5f, 0f));

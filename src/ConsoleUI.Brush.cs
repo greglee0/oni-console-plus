@@ -16,7 +16,7 @@ public sealed partial class ConsoleUI
     private int strokeLast = Grid.InvalidCell;
     private int strokeChanged;
 
-    private static bool IsBrush(MapPick pick) => pick == MapPick.Fill || pick == MapPick.Temperature || pick == MapPick.Destroy;
+    private static bool IsBrush(MapPick pick) => pick == MapPick.Fill || pick == MapPick.Temperature || pick == MapPick.Destroy || pick == MapPick.Paint;
 
     private void ShowBrushPreview()
     {
@@ -35,6 +35,11 @@ public sealed partial class ConsoleUI
     private void FollowPointer()
     {
         if (!EnsureMapPickWorld()) return;
+        if (mapPick == MapPick.Paint && paintMode == PaintMode.Geyser)
+        {
+            brushPreview.Hide();
+            return;
+        }
         bool painting = strokeLast != Grid.InvalidCell && Input.GetMouseButton(0);
         if (!painting) EndStroke();
         if (!TryGetMapPickCell(out int cell, tracking: painting) || !Valid(cell)) { brushPreview.Hide(); return; }
@@ -45,6 +50,7 @@ public sealed partial class ConsoleUI
     private bool TryBrushRadius(out int radius)
     {
         radius = 0;
+        if (mapPick == MapPick.Paint) return int.TryParse(paintRadius, NumberStyles.None, CultureInfo.InvariantCulture, out radius) && radius >= 0;
         if (mapPick != MapPick.Temperature && mapPick != MapPick.Destroy) return true;
         return int.TryParse(radiusText, NumberStyles.None, CultureInfo.InvariantCulture, out radius) && radius >= 0;
     }
@@ -53,6 +59,7 @@ public sealed partial class ConsoleUI
     {
         EndStroke();
         if (!TryBrushRadius(out int radius)) { MapStatus(Get("map.badNumber")); return; }
+        if (mapPick == MapPick.Paint && !PreparePaint()) { MapStatus(Get("map.badNumber")); return; }
         if (mapPick == MapPick.Temperature && !TryTemperature(out _)) { MapStatus(Get("map.badNumber")); return; }
         mapUndo = new MapUndo(temperatureOnly: mapPick == MapPick.Temperature);
         strokeLast = cell;
@@ -84,13 +91,15 @@ public sealed partial class ConsoleUI
     {
         var fresh = cells.Where(strokeCells.Add).ToArray();
         if (mapPick == MapPick.Destroy) strokeChanged += MapActions.Destroy(fresh, destroyLayers, mapUndo);
+        else if (mapPick == MapPick.Paint) strokeChanged += fresh.Count(PaintCell);
         else if (TryTemperature(out float kelvin)) strokeChanged += fresh.Count(cell => SetTemperature(cell, kelvin, mapUndo));
         ReportStroke(strokeChanged);
     }
 
     private void ReportStroke(int changed)
     {
-        MapStatus(Get("map.affected", changed) + " · " + Get(mapPick == MapPick.Fill ? "map.armed" : "map.brushArmed", Get("map." + mapPick)));
+        MapStatus(Get("map.affected", changed) + " · " + (mapUndo.SkippedProtected ? Get("map.protected") : mapPick == MapPick.Paint ? Get(PaintHint) :
+            Get(mapPick == MapPick.Fill ? "map.armed" : "map.brushArmed", Get("map." + mapPick))));
         RefreshUndo();
     }
 
@@ -109,9 +118,11 @@ public sealed partial class ConsoleUI
     private void UndoStroke()
     {
         EndStroke();
+        if (mapPick == MapPick.Border) InvalidateBorder();
         if (mapUndo == null) return;
         bool partial = mapUndo.LostObjects;
         int restored = mapUndo.Restore();
+        if (restored < 0) { MapStatus(Get("map.protected")); return; }
         mapUndo = null;
         MapStatus(Get(partial ? "map.undonePartly" : "map.undone", restored));
         RefreshUndo();

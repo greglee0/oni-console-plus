@@ -25,7 +25,7 @@ internal static class InputGate
         }
         bool left = button.IsAction(Action.MouseLeft) || button.IsAction(Action.ShiftMouseLeft);
         // A drag begun on the map owns the corresponding release even if it ends over a UI control.
-        if (left && button.Type == InputEventType.KeyUp && console?.HandleCleanupRectangleRelease() == true)
+        if (left && button.Type == InputEventType.KeyUp && console?.HandleMapRectangleRelease() == true)
         {
             button.Consumed = true;
             return false;

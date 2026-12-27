@@ -30,6 +30,8 @@ public sealed partial class ConsoleUI
                 BuildCleanup(mapToolSettings, () => { ConfigureCleanupPicker(); RebuildMapToolSettings(); });
                 break;
             case MapPick.Reveal: BuildReveal(mapToolSettings, RebuildMapToolSettings); break;
+            case MapPick.Paint: BuildPaint(mapToolSettings); break;
+            case MapPick.Blueprint: BuildBlueprint(mapToolSettings); break;
             case MapPick.Fill: BuildFill(mapToolSettings, RebuildMapToolSettings); break;
             case MapPick.Temperature:
                 NumberField(mapToolSettings, "map.celsius", targetTemperature, value => targetTemperature = value, false);

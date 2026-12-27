@@ -7,7 +7,7 @@ using static MapActions;
 
 public sealed partial class ConsoleUI
 {
-    private enum MapPick { None, CleanupSource, CleanupPreview, CleanupDestination, Rescue, Sample, Destroy, Fill, Temperature, Reveal }
+    private enum MapPick { None, CleanupSource, CleanupPreview, CleanupDestination, Rescue, Sample, Destroy, Fill, Temperature, Reveal, Paint, Blueprint, Ruler, Border }
     private enum CleanupTarget { Single, Cell, Rectangle }
     private MapPick mapPick;
     private CleanupTarget cleanTarget;
@@ -70,6 +70,7 @@ public sealed partial class ConsoleUI
         mapPick = mode;
         mapPickWorld = ClusterManager.Instance.activeWorldId;
         if (mode == MapPick.Rescue) OpenToolWindow("PlacementBar", Get("terminal.rescue"), instruction, null, null);
+        else if (mode == MapPick.Ruler || mode == MapPick.Border) OpenPlanner(mode, instruction);
         else OpenMapToolPopup(mode, instruction);
         ShowBrushPreview();
         if (launcher != null) launcher.gameObject.SetActive(false);
@@ -78,7 +79,11 @@ public sealed partial class ConsoleUI
 
     private void ResetMapPick()
     {
+        ClosePlanner();
         EndBrush();
+        blueprint = null;
+        blueprintAnchor = Grid.InvalidCell;
+        pasteBlueprint = false;
         mapPick = MapPick.None;
         cleanSelection = null;
         cleanSelectedCells = null;
@@ -117,7 +122,7 @@ public sealed partial class ConsoleUI
     private bool HandleMapPickClick()
     {
         if (Time.unscaledTime < toolReadyAt) return true;
-        if (mapPick == MapPick.Reveal || !TryGetMapPickCell(out int cell)) return false;
+        if (mapPick == MapPick.Reveal || mapPick == MapPick.Border || !TryGetMapPickCell(out int cell)) return false;
         Pickupable hit = null;
         try
         {
@@ -139,8 +144,9 @@ public sealed partial class ConsoleUI
         return true;
     }
 
-    internal bool HandleCleanupRectangleRelease()
+    internal bool HandleMapRectangleRelease()
     {
+        if (mapPick == MapPick.Blueprint) return ReleaseBlueprint();
         if (cleanAnchorCell == Grid.InvalidCell) return false;
         try
         {
@@ -172,13 +178,22 @@ public sealed partial class ConsoleUI
     private void ApplyMapPick(int cell, Pickupable hit)
     {
         if (!EnsureMapPickWorld()) return;
+        if (mapPick == MapPick.Ruler) { PickRuler(cell); return; }
         var valid = IsBrush(mapPick) ? Valid(cell) : VisibleMapCell(cell);
+        if (!valid && mapPick == MapPick.Blueprint) { SelectBlueprintArea(null); return; }
         if (!valid) { placementLabel.text = Get("map.invalidCell"); return; }
         switch (mapPick)
         {
             case MapPick.Fill:
                 ApplyFill(cell);
                 break;
+            case MapPick.Blueprint:
+                PickBlueprint(cell);
+                break;
+            case MapPick.Paint when paintMode == PaintMode.Geyser:
+                PlaceGeyser(cell);
+                break;
+            case MapPick.Paint:
             case MapPick.Temperature:
             case MapPick.Destroy:
                 BeginStroke(cell);

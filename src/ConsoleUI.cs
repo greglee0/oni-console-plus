@@ -51,7 +51,10 @@ public sealed partial class ConsoleUI : MonoBehaviour
         FollowColony();
         if (InColony)
         {
+            StraightTerrain.SetActive(Preferences.Current.SmoothTerrain);
             PlaceLauncher(Overlay);
+            UpdateDebugPage();
+            UpdatePlanner();
             if (Input.GetKeyDown(Hotkey.Key) && CanToggle()) ToggleConsole();
         }
         HotkeyChoice.Poll();
@@ -91,10 +94,17 @@ public sealed partial class ConsoleUI : MonoBehaviour
 
     private void LeaveColony()
     {
+        StraightTerrain.SetActive(false);
+        ResetDebugSpeed();
+        pinGrid = false;
+        DiscardGrid();
         Close();
         DestroyLauncher();
         ClearDuplicantOverrides();
         mapUndo = null;
+        geyser = null;
+        paintMaterial = wallMaterial = null;
+        stampPending = false;
     }
 
     private void ToggleConsole()

@@ -45,6 +45,6 @@ Images, from `screenshots/`: `console-generator.jpg` is the preview (it must sta
 
 1. Build, and copy `ONIConsolePlus.dll`, `mod.yaml` and `mod_info.yaml` to an empty folder outside the repository.
 2. With Steam running and signed in as the item's owner, look at the live item first: `pwsh tools/publish-workshop.ps1 -GamePath <game folder>`. It changes nothing.
-3. Add `-Submit -Content <folder> -ChangeNote "3.5.0: ..."`, and `-Description <file>` when the page text changed. `-Content` also replaces the images. Who can see the item stays as it is, unless `-Public` is given.
+3. Add `-Submit -Content <folder> -ChangeNote "3.6.0: ..."`, and `-Description <file>` when the page text changed. Add `-RefreshImages` only to replace the page's images. Who can see the item stays as it is, unless `-Public` is given.
 
 SteamCMD can create an item or update its files as well (`steam-workshop.vdf.example`), but it supports a single image, and signing in with it takes a running Steam client offline.

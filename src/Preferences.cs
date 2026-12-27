@@ -19,6 +19,8 @@ internal sealed class Preferences
     public bool DefaultBuildingBrush = true;
     public bool FastBlueprintPrinting = true;
     public bool FreeBuildDirectPlacement;
+    public bool AllowNeutroniumDestruction;
+    public bool SmoothTerrain;
     public bool ChooseStartingDuplicants, ChoosePrintingPod;
     public float QuickBuildSeconds = DefaultQuickBuildSeconds;
     public float SpawnDescriptionDelay = DefaultSpawnDescriptionDelay;

@@ -9,13 +9,14 @@ using static MapActions;
 
 public sealed partial class ConsoleUI
 {
-    private enum MapTool { Fill, Sample, Temperature, Clean, Destroy, Reveal }
+    private enum MapTool { Fill, Sample, Temperature, Clean, Destroy, Reveal, Paint, Blueprint }
 
     // The icons are the ones the game uses for its own sandbox tools.
     private static readonly (MapTool tool, string title, string icon)[] MapTools =
     {
         (MapTool.Fill, "map.Fill", "flood"), (MapTool.Sample, "map.Sample", "sample"), (MapTool.Temperature, "map.Temperature", "temperature"),
-        (MapTool.Clean, "map.Clean", "clear_floor"), (MapTool.Destroy, "map.Destroy", "destroy"), (MapTool.Reveal, "map.reveal", "reveal")
+        (MapTool.Clean, "map.Clean", "clear_floor"), (MapTool.Destroy, "map.Destroy", "destroy"), (MapTool.Reveal, "map.reveal", "reveal"),
+        (MapTool.Paint, "map.Paint", "brush"), (MapTool.Blueprint, "map.Blueprint", "copy")
     };
 
     private bool fillByCount = true;
@@ -67,6 +68,8 @@ public sealed partial class ConsoleUI
             MapTool.Temperature => StartMapPick(MapPick.Temperature, Get("map.brushArmed", Get("map.Temperature"))),
             MapTool.Destroy => StartMapPick(MapPick.Destroy, Get("map.brushArmed", Get("map.Destroy"))),
             MapTool.Reveal => StartMapPick(MapPick.Reveal, Get("map.preview")),
+            MapTool.Paint => StartMapPick(MapPick.Paint, Get(PaintHint)),
+            MapTool.Blueprint => StartBlueprint(),
             _ => StartCleanupSelection()
         };
         if (!started) panel.SetActive(true);
@@ -75,7 +78,8 @@ public sealed partial class ConsoleUI
     private MapTool CurrentTool => mapPick switch
     {
         MapPick.Fill => MapTool.Fill, MapPick.Sample => MapTool.Sample, MapPick.Temperature => MapTool.Temperature,
-        MapPick.Destroy => MapTool.Destroy, MapPick.Reveal => MapTool.Reveal, _ => MapTool.Clean
+        MapPick.Destroy => MapTool.Destroy, MapPick.Reveal => MapTool.Reveal, MapPick.Paint => MapTool.Paint,
+        MapPick.Blueprint => MapTool.Blueprint, _ => MapTool.Clean
     };
 
     private static void NumberField(Transform parent, string key, string value, System.Action<string> change, bool integer)
@@ -115,9 +119,26 @@ public sealed partial class ConsoleUI
         UiControls.Clear(results);
         const int columns = 2, pageSize = columns * 3;
         var entries = new List<(string name, string detail, Func<Tuple<Sprite, Color>> icon, System.Action choose)>();
-        foreach (var element in ElementLoader.elements.Where(element => !element.disabled && element.id != SimHashes.Void &&
-            !element.HasTag(GameTags.HideFromSpawnTool) && ItemCatalog.Matches(ElementName(element), element.tag.Name, mapQuery)).OrderBy(ElementName))
-            entries.Add((ElementName(element), element.tag.Name, () => Def.GetUISprite(element), () => { fillElement = element; refresh(); }));
+        bool painting = mapPick == MapPick.Paint;
+        if (painting && paintMode == PaintMode.Geyser)
+        {
+            foreach (var vent in Geysers().Where(p => ItemCatalog.Matches(VentName(p), p.PrefabTag.Name, mapQuery)))
+                entries.Add((VentName(vent), vent.PrefabTag.Name, () => Def.GetUISprite(vent.gameObject), () => { geyser = vent; refresh(); }));
+        }
+        else
+        {
+            foreach (var element in ElementLoader.elements.Where(element => !element.disabled && element.id != SimHashes.Void &&
+                (element.id == SimHashes.Unobtanium || !element.HasTag(GameTags.HideFromSpawnTool)) &&
+                (!painting || paintMode != PaintMode.Wall || element.IsSolid) &&
+                ItemCatalog.Matches(ElementName(element), element.tag.Name, mapQuery)).OrderBy(ElementName))
+                entries.Add((ElementName(element), element.tag.Name, () => Def.GetUISprite(element), () =>
+                {
+                    if (!painting) fillElement = element;
+                    else if (paintMode == PaintMode.Wall) wallMaterial = element;
+                    else paintMaterial = element;
+                    refresh();
+                }));
+        }
         int pages = Math.Max(1, (entries.Count + pageSize - 1) / pageSize);
         mapPage = Mathf.Clamp(mapPage, 0, pages - 1);
         for (int index = mapPage * pageSize; index < Math.Min(entries.Count, (mapPage + 1) * pageSize); index += columns)
@@ -159,6 +180,7 @@ public sealed partial class ConsoleUI
 
     private void BuildDestroy(Transform parent, System.Action refresh)
     {
+        if (!Preferences.Current.AllowNeutroniumDestruction) SettingsPages.Note(parent, Get("map.protected"));
         var filters = UiControls.TextFlow(parent, "DestroyLayers");
         foreach (Layer layer in Enum.GetValues(typeof(Layer)))
             UiControls.TextOption(filters, Get("map.layer." + layer), () => { destroyLayers ^= layer; refresh(); }, destroyLayers.HasFlag(layer)).name = "Destroy:" + layer;

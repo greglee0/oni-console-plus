@@ -12,7 +12,7 @@ internal static class FogPreview
 {
     private static readonly Dictionary<int, byte> RealFog = new Dictionary<int, byte>();
     private static readonly HashSet<AxialI> PreviewedPlanets = new HashSet<AxialI>();
-    private static readonly MethodInfo UpdateClusterMap = AccessTools.Method(typeof(ClusterMapScreen), "UpdateVis");
+    private static MethodInfo updateClusterMap;
     private static byte[] grid;
 
     // Grid.Visible is a new array in each loaded colony.
@@ -22,6 +22,47 @@ internal static class FogPreview
         RealFog.Clear();
         PreviewedPlanets.Clear();
         grid = Grid.Visible;
+    }
+
+    // A brush edits the saved visibility, not the temporary preview. Never reset Spawnable:
+    // hiding a discovered feature must not cause a second world-generation spawn.
+    internal readonly struct State
+    {
+        internal readonly byte Visibility;
+        private readonly bool previewed, revealed;
+
+        internal State(int cell)
+        {
+            FollowColony();
+            previewed = RealFog.TryGetValue(cell, out byte real);
+            Visibility = previewed ? real : Grid.Visible[cell];
+            revealed = Grid.Revealed[cell];
+        }
+
+        internal void Restore(int cell)
+        {
+            FollowColony();
+            if (previewed) RealFog[cell] = Visibility;
+            else RealFog.Remove(cell);
+            Grid.Visible[cell] = previewed ? byte.MaxValue : Visibility;
+            Grid.Revealed[cell] = revealed;
+        }
+    }
+
+    internal static bool Paint(int cell, bool hide, MapUndo undo)
+    {
+        var before = new State(cell);
+        if (hide ? Grid.Visible[cell] == 0 : before.Visibility == byte.MaxValue) return false;
+        undo.RememberFog(cell, before);
+        RealFog.Remove(cell);
+        Grid.Visible[cell] = before.Visibility;
+        if (hide)
+        {
+            Grid.Visible[cell] = 0;
+            Grid.Revealed[cell] = false;
+        }
+        else Grid.Reveal(cell, byte.MaxValue, forceReveal: true);
+        return true;
     }
 
     internal static int RevealWorld()
@@ -87,7 +128,9 @@ internal static class FogPreview
     private static void RefreshClusterMap()
     {
         var screen = ClusterMapScreen.Instance;
-        if (screen != null && screen.IsScreenActive()) UpdateClusterMap?.Invoke(screen, new object[] { false });
+        if (screen == null || !screen.IsScreenActive()) return;
+        updateClusterMap ??= AccessTools.Method(typeof(ClusterMapScreen), "UpdateVis");
+        updateClusterMap?.Invoke(screen, new object[] { false });
     }
 
     // The game skips cells that already look revealed. Put the real fog back for the length of

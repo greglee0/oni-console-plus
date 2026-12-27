@@ -1,6 +1,6 @@
 # Shows or updates the Workshop item through the running Steam client, which must be signed in as the item's owner.
-# Without -Submit nothing is changed. -Content also replaces the page's images; -Public makes the item visible to everyone.
-param([Parameter(Mandatory)][string]$GamePath,[uint64]$Item=3859177580,[string]$Content='',[string]$ChangeNote='',[string]$Description='',[switch]$Public,[switch]$Submit)
+# Without -Submit nothing is changed. -RefreshImages replaces the page's images; -Public makes the item visible to everyone.
+param([Parameter(Mandatory)][string]$GamePath,[uint64]$Item=3859177580,[string]$Content='',[string]$ChangeNote='',[string]$Description='',[switch]$Public,[switch]$Submit,[switch]$RefreshImages)
 $ErrorActionPreference='Stop'
 $data="$GamePath\OxygenNotIncluded_Data"; $env:SteamAppId='457140'
 [void][Runtime.InteropServices.NativeLibrary]::Load("$data\Plugins\x86_64\steam_api64.dll")
@@ -29,7 +29,7 @@ try{
   $details=[Steamworks.SteamUGCDetails_t]::new(); [void]$ugc::GetQueryUGCResult($query,0,[ref]$details)
   $previews=$ugc::GetQueryUGCNumAdditionalPreviews($query,0); [void]$ugc::ReleaseQueryUGCRequest($query)
   $mine=$details.m_ulSteamIDOwner -eq [Steamworks.SteamUser]::GetSteamID().m_SteamID
-  "result=$($details.m_eResult) title=$($details.m_rgchTitle) visibility=$($details.m_eVisibility) owner_is_me=$mine extra_images=$previews size=$($details.m_nFileSize)"
+  "result=$($details.m_eResult) title=$($details.m_rgchTitle) visibility=$($details.m_eVisibility) owner_is_me=$mine extra_images=$previews size=$($details.m_nFileSize) updated=$($details.m_rtimeUpdated)"
   if(!$Submit){$details.m_rgchDescription; return}
   if(!$mine){throw 'This account does not own the item.'}
 
@@ -39,17 +39,19 @@ try{
     if(Compare-Object $names @('ONIConsolePlus.dll','mod.yaml','mod_info.yaml')){throw "Unexpected content: $names"}
   }
   $shots=Join-Path (Split-Path -Parent $PSScriptRoot) 'docs\screenshots'
-  $images='placing-plants','building-materials','map-tool','duplicant-editor','choose-starting-duplicants','duplicant-designer','printing-pod','care-packages','settings' | ForEach-Object {(Resolve-Path "$shots\$_.jpg").Path}
   $update=$ugc::StartItemUpdate([Steamworks.AppId_t]::new(457140),$file)
   $ok=$true
   if($Public){$ok=$ugc::SetItemVisibility($update,[Steamworks.ERemoteStoragePublishedFileVisibility]::k_ERemoteStoragePublishedFileVisibilityPublic)}
   if($Description){$ok=$ok -and $ugc::SetItemDescription($update,[IO.File]::ReadAllText((Resolve-Path $Description)))}
-  if($Content){
-    $ok=$ok -and $ugc::SetItemContent($update,(Resolve-Path $Content).Path) -and $ugc::SetItemPreview($update,(Resolve-Path "$shots\console-generator.jpg").Path)
+  if($Content){$ok=$ok -and $ugc::SetItemContent($update,(Resolve-Path $Content).Path)}
+  if($RefreshImages){
+    $images='placing-plants','building-materials','map-tool','duplicant-editor','choose-starting-duplicants','duplicant-designer','printing-pod','care-packages','settings' | ForEach-Object {(Resolve-Path "$shots\$_.jpg").Path}
+    $ok=$ok -and $ugc::SetItemPreview($update,(Resolve-Path "$shots\console-generator.jpg").Path)
     for($i=[int]$previews-1;$i -ge 0;$i--){$ok=$ok -and $ugc::RemoveItemPreview($update,$i)}
     foreach($image in $images){$ok=$ok -and $ugc::AddItemPreviewFile($update,$image,[Steamworks.EItemPreviewType]::k_EItemPreviewType_Image)}
   }
   if(!$ok){throw 'Steam refused one of the changes; nothing was submitted.'}
   $result=Wait-Steam ($ugc::SubmitItemUpdate($update,$ChangeNote)) ([Steamworks.SubmitItemUpdateResult_t]) 100
   "submitted: $($result.m_eResult) needs_agreement=$($result.m_bUserNeedsToAcceptWorkshopLegalAgreement)"
+  if($result.m_eResult -ne [Steamworks.EResult]::k_EResultOK){throw "Steam update failed: $($result.m_eResult)"}
 } finally {[Steamworks.SteamAPI]::Shutdown()}

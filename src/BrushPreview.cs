@@ -97,7 +97,7 @@ internal sealed class BrushPreview : MaskableGraphic
         Add(mesh, Vector2.Min(At(x1, y1), At(x2, y2)) - half, Vector2.Max(At(x1, y1), At(x2, y2)) + half, tint);
     }
 
-    private static void Add(VertexHelper mesh, Vector2 low, Vector2 high, Color32 tint)
+    internal static void Add(VertexHelper mesh, Vector2 low, Vector2 high, Color32 tint)
     {
         int first = mesh.currentVertCount;
         mesh.AddVert(low, tint, Vector4.zero);
